@@ -1,0 +1,73 @@
+/* Design tokens. Moved verbatim from index.css (values unchanged) + M1 additions at the end. */
+:root {
+  /* Base Design System Palette */
+  --app-black: #000000;
+  --app-dark-100: #0f0f0f;
+  --app-dark-200: #141414;
+  --app-dark-300: #1f1f1f;
+  --app-dark-400: #2d2d2d;
+
+  --app-green: #06c167;
+  --app-green-hover: #05a558;
+  --app-green-light: rgba(6, 193, 103, 0.12);
+
+  --app-white: #ffffff;
+  --app-gray-50: #f8f8f8;
+  --app-gray-100: #f3f3f3;
+  --app-gray-200: #e8e8e8;
+  --app-gray-300: #d1d1d1;
+  --app-gray-500: #757575;
+  --app-gray-700: #424242;
+
+  --app-danger: #e11900;
+  --app-danger-light: rgba(225, 25, 0, 0.12);
+  --app-warning: #ffb703;
+  --app-info: #276ef1;
+
+  /* Semantic Variables */
+  --bg-main: var(--app-black);
+  --bg-card: var(--app-dark-100);
+  --bg-card-hover: var(--app-dark-200);
+  --bg-input: var(--app-dark-300);
+  --border-color: rgba(255, 255, 255, 0.12);
+  --text-primary: var(--app-white);
+  --text-secondary: var(--app-gray-300);
+  --text-muted: var(--app-gray-500);
+
+  /* Typography */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 500px;
+
+  /* Shadows & Elevation */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.8);
+  --shadow-green: 0 4px 20px rgba(6, 193, 103, 0.35);
+
+  --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Touch targets, spacing scale and layout (M1) */
+  --touch-target: 44px;
+  --header-height: 64px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+  --content-max: 1280px;
+
+  /* Order status colors (M1) */
+  --status-confirmado: var(--app-info);
+  --status-preparacion: var(--app-warning);
+  --status-listo: var(--app-green);
+  --status-camino: #8b5cf6;
+  --status-entregado: var(--app-green);
+  --status-cancelado: var(--app-danger);
+}

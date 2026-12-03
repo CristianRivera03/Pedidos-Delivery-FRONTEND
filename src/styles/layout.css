@@ -1,0 +1,113 @@
+/* Layout primitives. Mobile-first: base = < 640px, then min-width 640px / 1024px. */
+
+/* App shell (MainLayout) */
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.app-footer {
+  border: 1px solid var(--border-color);
+  padding: var(--space-6);
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  background-color: var(--app-black);
+  margin-top: auto;
+}
+
+/* Page structure */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.page-header__title {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Flow helpers */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap, var(--space-4));
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, var(--space-3));
+}
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+/* Tablet */
+@media (min-width: 640px) {
+  .app-main {
+    padding: var(--space-6);
+  }
+
+  .page-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .page-header__title {
+    font-size: 28px;
+  }
+
+  .grid-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  /* 32px vertical / 24px horizontal = identical to the pre-M1 layout at desktop widths. */
+  .app-main {
+    padding: var(--space-7) var(--space-6);
+  }
+
+  .grid-cards {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}
