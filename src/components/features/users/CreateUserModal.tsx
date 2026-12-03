@@ -1,8 +1,12 @@
-import { Component, createSignal, Show } from 'solid-js';
+import { Component, createSignal, For, Show } from 'solid-js';
 import { UserRole, CreateUserDTO } from '@core/entities/user.entity';
 import { Input } from '@components/ui/Input';
 import { Button } from '@components/ui/Button';
+import { ROLE_LABELS } from '@config/access';
 import { X, UserPlus, Mail, Phone as PhoneIcon, Lock, User as UserIcon, Shield } from 'lucide-solid';
+
+// Orden de las opciones del selector de rol; las etiquetas salen de ROLE_LABELS (RESTAURANT → "Cocina")
+const ROLE_OPTIONS: UserRole[] = ['CUSTOMER', 'DELIVERY', 'RESTAURANT', 'ADMIN'];
 
 export interface CreateUserModalProps {
   isOpen: boolean;
@@ -197,10 +201,9 @@ export const CreateUserModal: Component<CreateUserModalProps> = (props) => {
                   outline: 'none',
                 }}
               >
-                <option value="CUSTOMER">Cliente (CUSTOMER)</option>
-                <option value="DELIVERY">Repartidor (DELIVERY)</option>
-                <option value="RESTAURANT">Restaurante (RESTAURANT)</option>
-                <option value="ADMIN">Administrador (ADMIN)</option>
+                <For each={ROLE_OPTIONS}>
+                  {(value) => <option value={value}>{ROLE_LABELS[value]}</option>}
+                </For>
               </select>
             </div>
 

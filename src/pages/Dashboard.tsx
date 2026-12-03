@@ -10,9 +10,9 @@ import {
   Clock,
   Package,
   UserCircle,
-  Tag,
 } from 'lucide-solid';
 import { A } from '@solidjs/router';
+import { NAV_ITEMS, canAccess } from '@config/access';
 
 export const Dashboard: Component = () => {
   const metrics = [
@@ -46,10 +46,9 @@ export const Dashboard: Component = () => {
     },
   ];
 
-  const isManagementRole = () => {
-    const role = authStore.userRole();
-    return role === 'ADMIN' || role === 'RESTAURANT';
-  };
+  // Accesos rápidos según el rol (contrato §12.1), sin el propio Dashboard
+  const quickLinks = () =>
+    NAV_ITEMS.filter((item) => item.route !== '/dashboard' && canAccess(authStore.userRole(), item.route));
 
   return (
     <MainLayout>
@@ -112,61 +111,18 @@ export const Dashboard: Component = () => {
               'flex-wrap': 'wrap',
             }}
           >
-            {/* CATÁLOGO */}
-            <A href="/catalog" style={{ 'text-decoration': 'none' }}>
-              <Button
-                variant="primary"
-                icon={<ShoppingBag size={16} />}
-              >
-                Ver Catálogo
-              </Button>
-            </A>
-
-            {/* PEDIDOS RF-06 / RF-10 */}
-            <Show when={isManagementRole()}>
-              <A href="/orders" style={{ 'text-decoration': 'none' }}>
-                <Button
-                  variant="outline"
-                  icon={<Package size={16} />}
-                >
-                  Pedidos  {/* RF-06 / RF-10 */}
-                </Button>
-              </A>
-            </Show>
-
-            {/* CATEGORÍAS */}
-            <Show when={isManagementRole()}>
-              <A href="/categories" style={{ 'text-decoration': 'none' }}>
-                <Button
-                  variant="outline"
-                  icon={<Tag size={16} />}
-                >
-                  Categorías (RF-03)
-                </Button>
-              </A>
-
-              {/* PRODUCTOS */}
-              <A href="/products-admin" style={{ 'text-decoration': 'none' }}>
-                <Button
-                  variant="outline"
-                  icon={<Package size={16} />}
-                >
-                  Productos (RF-09)
-                </Button>
-              </A>
-            </Show>
-
-            {/* USUARIOS */}
-            <Show when={authStore.userRole() === 'ADMIN'}>
-              <A href="/users" style={{ 'text-decoration': 'none' }}>
-                <Button
-                  variant="outline"
-                  icon={<Users size={16} />}
-                >
-                  Usuarios
-                </Button>
-              </A>
-            </Show>
+            <For each={quickLinks()}>
+              {(item, index) => {
+                const Icon = item.icon;
+                return (
+                  <A href={item.route} style={{ 'text-decoration': 'none' }}>
+                    <Button variant={index() === 0 ? 'primary' : 'outline'} icon={<Icon size={16} />}>
+                      {item.label(authStore.userRole()!)}
+                    </Button>
+                  </A>
+                );
+              }}
+            </For>
           </div>
         </div>
 

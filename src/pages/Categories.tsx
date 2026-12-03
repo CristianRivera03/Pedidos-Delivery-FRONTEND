@@ -5,7 +5,7 @@ import { categoryService } from '@infrastructure/services';
 import { authStore } from '@state/auth.store';
 import { Button } from '@components/ui/Button';
 import { Input } from '@components/ui/Input';
-import { Plus, Edit, Trash2, Tag, RefreshCw, AlertCircle, CheckCircle2, X, ShieldAlert } from 'lucide-solid';
+import { Plus, Edit, Trash2, Tag, RefreshCw, AlertCircle, CheckCircle2, X } from 'lucide-solid';
 
 export const CategoriesPage: Component = () => {
   const [categories, setCategories] = createSignal<Category[]>([]);
@@ -44,11 +44,6 @@ export const CategoriesPage: Component = () => {
   onMount(() => {
     fetchCategories();
   });
-
-  const canManage = () => {
-    const role = authStore.userRole();
-    return role === 'ADMIN' || role === 'RESTAURANT';
-  };
 
   const openCreateModal = () => {
     setEditingCategory(null);
@@ -143,30 +138,6 @@ export const CategoriesPage: Component = () => {
   return (
     <MainLayout>
       <div style={{ display: 'flex', 'flex-direction': 'column', gap: '28px' }}>
-        {/* Permission Guard Notice */}
-        <Show when={!canManage()}>
-          <div
-            style={{
-              padding: '24px',
-              'background-color': 'var(--app-dark-100)',
-              border: '1px solid var(--app-warning)',
-              'border-radius': 'var(--radius-lg)',
-              color: 'var(--app-warning)',
-              display: 'flex',
-              'align-items': 'center',
-              gap: '14px',
-            }}
-          >
-            <ShieldAlert size={28} />
-            <div>
-              <h3 style={{ margin: '0 0 4px 0', 'font-size': '16px' }}>Acceso Restringido</h3>
-              <p style={{ margin: '0', 'font-size': '14px', color: 'var(--text-secondary)' }}>
-                Se requiere el rol de Administrador (ADMIN) o Restaurante (RESTAURANT) para gestionar categorías (RF-03).
-              </p>
-            </div>
-          </div>
-        </Show>
-
         {/* Top Header */}
         <div style={{ display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', 'flex-wrap': 'wrap', gap: '16px' }}>
           <div>
@@ -196,11 +167,9 @@ export const CategoriesPage: Component = () => {
             <Button variant="outline" size="sm" onClick={fetchCategories} icon={<RefreshCw size={14} />}>
               Refrescar
             </Button>
-            <Show when={canManage()}>
-              <Button variant="primary" onClick={openCreateModal} icon={<Plus size={16} />}>
-                Nueva Categoría
-              </Button>
-            </Show>
+            <Button variant="primary" onClick={openCreateModal} icon={<Plus size={16} />}>
+              Nueva Categoría
+            </Button>
           </div>
         </div>
 
@@ -336,21 +305,19 @@ export const CategoriesPage: Component = () => {
                           </span>
                         </td>
                         <td style={{ padding: '16px 20px', 'text-align': 'right' }}>
-                          <Show when={canManage()}>
-                            <div style={{ display: 'flex', 'justify-content': 'flex-end', gap: '8px' }}>
-                              <Button variant="ghost" size="sm" onClick={() => openEditModal(cat)} icon={<Edit size={14} />}>
-                                Editar
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setDeletingId(cat.id)}
-                                icon={<Trash2 size={14} color="var(--app-danger)" />}
-                              >
-                                Eliminar
-                              </Button>
-                            </div>
-                          </Show>
+                          <div style={{ display: 'flex', 'justify-content': 'flex-end', gap: '8px' }}>
+                            <Button variant="ghost" size="sm" onClick={() => openEditModal(cat)} icon={<Edit size={14} />}>
+                              Editar
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setDeletingId(cat.id)}
+                              icon={<Trash2 size={14} color="var(--app-danger)" />}
+                            >
+                              Eliminar
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     )}
