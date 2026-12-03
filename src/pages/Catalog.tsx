@@ -6,6 +6,8 @@ import { productService, categoryService } from '@infrastructure/services';
 import { A } from '@solidjs/router';
 import { Button } from '@components/ui/Button';
 import { cartStore } from '@state/cart.store';
+import { authStore } from '@state/auth.store';
+import { canAccess } from '@config/access';
 import { formatMoney, priceWithIva } from '@core/entities/cart.entity';
 import { Search, ShoppingBag, ChevronLeft, ChevronRight, RefreshCw, Tag, AlertCircle, CheckCircle2, ShoppingCart } from 'lucide-solid';
 
@@ -99,6 +101,9 @@ export const Catalog: Component = () => {
     return found ? found.name : 'Categoría';
   };
 
+  // Solo quien puede usar el carrito (CUSTOMER) puede comprar; ADMIN ve el catálogo en solo lectura
+  const canBuy = () => canAccess(authStore.userRole(), '/cart');
+
   return (
     <MainLayout>
       <div style={{ display: 'flex', 'flex-direction': 'column', gap: '28px' }}>
@@ -125,37 +130,44 @@ export const Catalog: Component = () => {
             <p style={{ color: 'var(--text-secondary)', 'font-size': '14px', 'margin-top': '4px' }}>
               Explora y filtra nuestro menú en tiempo real con stock actualizado.
             </p>
+            <Show when={!canBuy()}>
+              <p style={{ color: 'var(--app-warning)', 'font-size': '13px', 'margin-top': '4px' }}>
+                Vista de administrador: solo los clientes pueden comprar.
+              </p>
+            </Show>
           </div>
 
           <div style={{ display: 'flex', 'align-items': 'center', gap: '12px' }}>
-            <A
-              href="/cart"
-              style={{
-                display: 'flex',
-                'align-items': 'center',
-                gap: '8px',
-                padding: '8px 16px',
-                'background-color': 'var(--app-dark-200)',
-                border: '1px solid var(--border-color)',
-                'border-radius': 'var(--radius-pill)',
-                color: 'var(--app-white)',
-                'font-size': '14px',
-                'font-weight': '600',
-                'text-decoration': 'none',
-              }}
-            >
-              <ShoppingCart size={18} color="var(--app-green)" />
+            <Show when={canBuy()}>
+              <A
+                href="/cart"
+                style={{
+                  display: 'flex',
+                  'align-items': 'center',
+                  gap: '8px',
+                  padding: '8px 16px',
+                  'background-color': 'var(--app-dark-200)',
+                  border: '1px solid var(--border-color)',
+                  'border-radius': 'var(--radius-pill)',
+                  color: 'var(--app-white)',
+                  'font-size': '14px',
+                  'font-weight': '600',
+                  'text-decoration': 'none',
+                }}
+              >
+                <ShoppingCart size={18} color="var(--app-green)" />
 
-              <span>Carrito: </span>
+                <span>Carrito: </span>
 
-              <span style={{ color: 'var(--app-green)', 'font-size': '16px', 'font-weight': '800' }}>
-                {cartStore.totals().itemsCount}
-              </span>
+                <span style={{ color: 'var(--app-green)', 'font-size': '16px', 'font-weight': '800' }}>
+                  {cartStore.totals().itemsCount}
+                </span>
 
-              <span style={{ color: 'var(--text-secondary)' }}>
-                · {formatMoney(cartStore.totals().total)}
-              </span>
-            </A>
+                <span style={{ color: 'var(--text-secondary)' }}>
+                  · {formatMoney(cartStore.totals().total)}
+                </span>
+              </A>
+            </Show>
 
             <Button
               variant="outline"
@@ -439,15 +451,17 @@ export const Catalog: Component = () => {
                         </span>
                       </div>
 
-                      <Button
-                        variant={prod.stock > 0 ? 'primary' : 'outline'}
-                        size="sm"
-                        disabled={prod.stock <= 0}
-                        onClick={() => handleAddToCart(prod)}
-                        icon={<ShoppingCart size={15} />}
-                      >
-                        {prod.stock > 0 ? 'Agregar' : 'Agotado'}
-                      </Button>
+                      <Show when={canBuy()}>
+                        <Button
+                          variant={prod.stock > 0 ? 'primary' : 'outline'}
+                          size="sm"
+                          disabled={prod.stock <= 0}
+                          onClick={() => handleAddToCart(prod)}
+                          icon={<ShoppingCart size={15} />}
+                        >
+                          {prod.stock > 0 ? 'Agregar' : 'Agotado'}
+                        </Button>
+                      </Show>
                     </div>
                   </div>
                 </div>

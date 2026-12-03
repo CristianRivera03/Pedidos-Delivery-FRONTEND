@@ -1,10 +1,11 @@
-import { Component, Show } from 'solid-js';
+import { Component, For, Show } from 'solid-js';
 import { A, useNavigate } from '@solidjs/router';
 import { authStore } from '@state/auth.store';
 import { Badge } from '@components/ui/Badge';
 import { Button } from '@components/ui/Button';
 import { cartStore } from '@state/cart.store';
-import { LogOut, User as UserIcon, ShoppingBag, ShoppingCart, Users, LayoutDashboard, Tag, Package } from 'lucide-solid';
+import { LogOut, User as UserIcon } from 'lucide-solid';
+import { NAV_ITEMS, canAccess } from '@config/access';
 
 export const Navbar: Component = () => {
   const navigate = useNavigate();
@@ -14,10 +15,8 @@ export const Navbar: Component = () => {
     navigate('/login');
   };
 
-  const isManagementRole = () => {
-    const role = authStore.userRole();
-    return role === 'ADMIN' || role === 'RESTAURANT';
-  };
+  // Enlaces visibles para el rol actual (contrato §12.1)
+  const visibleItems = () => NAV_ITEMS.filter((item) => canAccess(authStore.userRole(), item.route));
 
   return (
     <header
@@ -69,143 +68,46 @@ export const Navbar: Component = () => {
         {/* Navigation Links */}
         <Show when={authStore.isAuthenticated()}>
           <nav style={{ display: 'flex', gap: '4px' }}>
-            <A
-              href="/dashboard"
-              style={{
-                display: 'flex',
-                'align-items': 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                color: 'var(--text-secondary)',
-                'text-decoration': 'none',
-                'font-size': '14px',
-                'font-weight': '500',
-                'border-radius': 'var(--radius-pill)',
-                transition: 'var(--transition-fast)',
+            <For each={visibleItems()}>
+              {(item) => {
+                const Icon = item.icon;
+                return (
+                  <A
+                    href={item.route}
+                    style={{
+                      display: 'flex',
+                      'align-items': 'center',
+                      gap: '6px',
+                      padding: '8px 14px',
+                      color: 'var(--text-secondary)',
+                      'text-decoration': 'none',
+                      'font-size': '14px',
+                      'font-weight': '500',
+                      'border-radius': 'var(--radius-pill)',
+                      transition: 'var(--transition-fast)',
+                    }}
+                    activeClass="navbar-link-active"
+                  >
+                    <Icon size={16} />
+                    <span>{item.label(authStore.userRole()!)}</span>
+                    <Show when={item.route === '/cart' && cartStore.totals().itemsCount > 0}>
+                      <span
+                        style={{
+                          'background-color': 'var(--app-green)',
+                          color: '#000',
+                          'font-size': '11px',
+                          'font-weight': '800',
+                          padding: '1px 7px',
+                          'border-radius': 'var(--radius-pill)',
+                        }}
+                      >
+                        {cartStore.totals().itemsCount}
+                      </span>
+                    </Show>
+                  </A>
+                );
               }}
-              activeClass="navbar-link-active"
-            >
-              <LayoutDashboard size={16} />
-              <span>Dashboard</span>
-            </A>
-
-            <A
-              href="/catalog"
-              style={{
-                display: 'flex',
-                'align-items': 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                color: 'var(--text-secondary)',
-                'text-decoration': 'none',
-                'font-size': '14px',
-                'font-weight': '500',
-                'border-radius': 'var(--radius-pill)',
-                transition: 'var(--transition-fast)',
-              }}
-              activeClass="navbar-link-active"
-            >
-              <ShoppingBag size={16} />
-              <span>Catálogo</span>
-            </A>
-
-            <A
-              href="/cart"
-              style={{
-                display: 'flex',
-                'align-items': 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                color: 'var(--text-secondary)',
-                'text-decoration': 'none',
-                'font-size': '14px',
-                'font-weight': '500',
-                'border-radius': 'var(--radius-pill)',
-                transition: 'var(--transition-fast)',
-              }}
-              activeClass="navbar-link-active"
-            >
-              <ShoppingCart size={16} />
-              <span>Carrito</span>
-              <Show when={cartStore.totals().itemsCount > 0}>
-                <span
-                  style={{
-                    'background-color': 'var(--app-green)',
-                    color: '#000',
-                    'font-size': '11px',
-                    'font-weight': '800',
-                    padding: '1px 7px',
-                    'border-radius': 'var(--radius-pill)',
-                  }}
-                >
-                  {cartStore.totals().itemsCount}
-                </span>
-              </Show>
-            </A>
-
-            <Show when={isManagementRole()}>
-              <A
-                href="/categories"
-                style={{
-                  display: 'flex',
-                  'align-items': 'center',
-                  gap: '6px',
-                  padding: '8px 14px',
-                  color: 'var(--text-secondary)',
-                  'text-decoration': 'none',
-                  'font-size': '14px',
-                  'font-weight': '500',
-                  'border-radius': 'var(--radius-pill)',
-                  transition: 'var(--transition-fast)',
-                }}
-                activeClass="navbar-link-active"
-              >
-                <Tag size={16} />
-                <span>Categorías</span>
-              </A>
-
-              <A
-                href="/products-admin"
-                style={{
-                  display: 'flex',
-                  'align-items': 'center',
-                  gap: '6px',
-                  padding: '8px 14px',
-                  color: 'var(--text-secondary)',
-                  'text-decoration': 'none',
-                  'font-size': '14px',
-                  'font-weight': '500',
-                  'border-radius': 'var(--radius-pill)',
-                  transition: 'var(--transition-fast)',
-                }}
-                activeClass="navbar-link-active"
-              >
-                <Package size={16} />
-                <span>Productos (Admin)</span>
-              </A>
-            </Show>
-
-            <Show when={authStore.userRole() === 'ADMIN'}>
-              <A
-                href="/users"
-                style={{
-                  display: 'flex',
-                  'align-items': 'center',
-                  gap: '6px',
-                  padding: '8px 14px',
-                  color: 'var(--text-secondary)',
-                  'text-decoration': 'none',
-                  'font-size': '14px',
-                  'font-weight': '500',
-                  'border-radius': 'var(--radius-pill)',
-                  transition: 'var(--transition-fast)',
-                }}
-                activeClass="navbar-link-active"
-              >
-                <Users size={16} />
-                <span>Usuarios</span>
-              </A>
-            </Show>
+            </For>
           </nav>
         </Show>
       </div>

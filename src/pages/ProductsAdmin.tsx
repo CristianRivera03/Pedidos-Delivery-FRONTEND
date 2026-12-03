@@ -6,7 +6,7 @@ import { productService, categoryService } from '@infrastructure/services';
 import { authStore } from '@state/auth.store';
 import { Button } from '@components/ui/Button';
 import { Input } from '@components/ui/Input';
-import { Plus, Edit, Trash2, Package, Search, RefreshCw, AlertCircle, CheckCircle2, X, ChevronLeft, ChevronRight, ShieldAlert, Image } from 'lucide-solid';
+import { Plus, Edit, Trash2, Package, Search, RefreshCw, AlertCircle, CheckCircle2, X, ChevronLeft, ChevronRight, Image } from 'lucide-solid';
 
 export const ProductsAdminPage: Component = () => {
   const [products, setProducts] = createSignal<Product[]>([]);
@@ -81,11 +81,6 @@ export const ProductsAdminPage: Component = () => {
     fetchCategories();
     fetchProducts();
   });
-
-  const canManage = () => {
-    const role = authStore.userRole();
-    return role === 'ADMIN' || role === 'RESTAURANT';
-  };
 
   const openCreateModal = () => {
     const firstCategory = categories().length > 0 ? categories()[0].id : '';
@@ -223,30 +218,6 @@ export const ProductsAdminPage: Component = () => {
   return (
     <MainLayout>
       <div style={{ display: 'flex', 'flex-direction': 'column', gap: '28px' }}>
-        {/* Permission Guard Notice */}
-        <Show when={!canManage()}>
-          <div
-            style={{
-              padding: '24px',
-              'background-color': 'var(--app-dark-100)',
-              border: '1px solid var(--app-warning)',
-              'border-radius': 'var(--radius-lg)',
-              color: 'var(--app-warning)',
-              display: 'flex',
-              'align-items': 'center',
-              gap: '14px',
-            }}
-          >
-            <ShieldAlert size={28} />
-            <div>
-              <h3 style={{ margin: '0 0 4px 0', 'font-size': '16px' }}>Acceso Restringido</h3>
-              <p style={{ margin: '0', 'font-size': '14px', color: 'var(--text-secondary)' }}>
-                Se requiere rol de Administrador (ADMIN) o Restaurante (RESTAURANT) para gestionar productos (RF-09).
-              </p>
-            </div>
-          </div>
-        </Show>
-
         {/* Top Header */}
         <div style={{ display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', 'flex-wrap': 'wrap', gap: '16px' }}>
           <div>
@@ -276,11 +247,9 @@ export const ProductsAdminPage: Component = () => {
             <Button variant="outline" size="sm" onClick={fetchProducts} icon={<RefreshCw size={14} />}>
               Refrescar
             </Button>
-            <Show when={canManage()}>
-              <Button variant="primary" onClick={openCreateModal} icon={<Plus size={16} />}>
-                Nuevo Producto
-              </Button>
-            </Show>
+            <Button variant="primary" onClick={openCreateModal} icon={<Plus size={16} />}>
+              Nuevo Producto
+            </Button>
           </div>
         </div>
 
@@ -498,16 +467,14 @@ export const ProductsAdminPage: Component = () => {
                           </span>
                         </td>
                         <td style={{ padding: '14px 20px', 'text-align': 'right' }}>
-                          <Show when={canManage()}>
-                            <div style={{ display: 'flex', 'justify-content': 'flex-end', gap: '8px' }}>
-                              <Button variant="ghost" size="sm" onClick={() => openEditModal(prod)} icon={<Edit size={14} />}>
-                                Editar
-                              </Button>
-                              <Button variant="ghost" size="sm" onClick={() => setDeletingId(prod.id)} icon={<Trash2 size={14} color="var(--app-danger)" />}>
-                                Eliminar
-                              </Button>
-                            </div>
-                          </Show>
+                          <div style={{ display: 'flex', 'justify-content': 'flex-end', gap: '8px' }}>
+                            <Button variant="ghost" size="sm" onClick={() => openEditModal(prod)} icon={<Edit size={14} />}>
+                              Editar
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => setDeletingId(prod.id)} icon={<Trash2 size={14} color="var(--app-danger)" />}>
+                              Eliminar
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     )}
