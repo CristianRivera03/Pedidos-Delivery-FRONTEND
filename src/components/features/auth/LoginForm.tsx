@@ -66,6 +66,8 @@ export const LoginForm: Component = () => {
       <Input
         label="Correo Electrónico"
         type="email"
+        autocomplete="email"
+        inputmode="email"
         placeholder="ejemplo@delivery.com"
         value={email()}
         onInput={(e) => setEmail(e.currentTarget.value)}
@@ -76,6 +78,7 @@ export const LoginForm: Component = () => {
       <Input
         label="Contraseña"
         type="password"
+        autocomplete="current-password"
         placeholder="••••••••"
         value={password()}
         onInput={(e) => setPassword(e.currentTarget.value)}
@@ -87,6 +90,7 @@ export const LoginForm: Component = () => {
         type="submit"
         variant="primary"
         size="lg"
+        class="btn--touch"
         fullWidth
         isLoading={authStore.isLoading()}
         icon={<ArrowRight size={18} />}
