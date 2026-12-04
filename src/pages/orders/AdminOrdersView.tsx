@@ -1,4 +1,4 @@
-import { Component, For, Show, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
+import { Component, For, Show, createMemo, createSignal, onMount } from 'solid-js';
 import type { Order, OrderStatus } from '@core/entities/order.entity';
 import type { User } from '@core/entities/user.entity';
 import {
@@ -20,6 +20,7 @@ import { OrderStatusPill } from './components/OrderStatusPill';
 import { OrderItemsList } from './components/OrderItemsList';
 import { OrderTotals } from './components/OrderTotals';
 import { actionErrorMessage, runOrderAction } from './order-actions';
+import { useDesktop } from './use-desktop';
 
 type GroupKey = 'NEW' | 'KITCHEN' | 'READY' | 'ON_ROUTE' | 'HISTORY';
 
@@ -43,16 +44,6 @@ type PendingAction =
   | { kind: 'cancel'; order: Order }
   | { kind: 'deliver'; order: Order }
   | { kind: 'assign'; order: Order; courier: User };
-
-/** true desde 1024 px: tablero en columnas; debajo, pestañas. */
-function useDesktop() {
-  const query = window.matchMedia('(min-width: 1024px)');
-  const [desktop, setDesktop] = createSignal(query.matches);
-  const onChange = (e: MediaQueryListEvent) => setDesktop(e.matches);
-  query.addEventListener('change', onChange);
-  onCleanup(() => query.removeEventListener('change', onChange));
-  return desktop;
-}
 
 export const AdminOrdersView: Component = () => {
   const desktop = useDesktop();

@@ -58,4 +58,13 @@ export class ProductApiService implements IProductService {
       headers: { Authorization: `Bearer ${token}` },
     });
   }
+
+  async setAvailability(id: string, isAvailable: boolean, token: string): Promise<Product> {
+    const response = await this.httpClient.patch<ApiResponse<Product>>(
+      `/products/${id}/availability`,
+      { isAvailable },
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    return response.data;
+  }
 }
