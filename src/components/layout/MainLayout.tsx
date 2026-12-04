@@ -7,34 +7,14 @@ export interface MainLayoutProps {
 
 export const MainLayout: Component<MainLayoutProps> = (props) => {
   return (
-    <div style={{ 'min-height': '100vh', display: 'flex', 'flex-direction': 'column' }}>
+    <div class="app-shell">
       <Navbar />
-      <main
-        class="animate-fade-in"
-        style={{
-          flex: '1',
-          padding: '32px 24px',
-          'max-width': '1280px',
-          margin: '0 auto',
-          width: '100%',
-        }}
-      >
-        {props.children}
-      </main>
+      <main class="app-main animate-fade-in">{props.children}</main>
 
-      <footer
-        style={{
-          border: '1px solid var(--border-color)',
-          padding: '24px',
-          'text-align': 'center',
-          'font-size': '13px',
-          color: 'var(--text-muted)',
-          'background-color': 'var(--app-black)',
-          'margin-top': 'auto',
-        }}
-      >
+      <footer class="app-footer">
         App Delivery System &copy; {new Date().getFullYear()} — Plataforma de Gestión de Pedidos
       </footer>
+      {/* D3: <ToastHost /> */}
     </div>
   );
 };
