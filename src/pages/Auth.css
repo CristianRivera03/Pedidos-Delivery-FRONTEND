@@ -1,0 +1,148 @@
+/* Login and Register. Mobile-first: base = < 1024px, one column with a compact brand header. Desktop adds the hero. */
+
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--app-black);
+}
+
+/* ---------- Form column ---------- */
+.auth-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+}
+
+.auth-box {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.auth-brand__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background-color: var(--app-green);
+  color: var(--app-black);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.auth-brand__name {
+  color: var(--app-white);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.auth-accent {
+  color: var(--app-green);
+}
+
+.auth-header {
+  margin-bottom: var(--space-6);
+}
+
+.auth-title {
+  margin-bottom: var(--space-2);
+  color: var(--app-white);
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.auth-subtitle {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin-top: var(--space-5);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* ---------- Hero (hidden on mobile) ---------- */
+.auth-hero {
+  display: none;
+}
+
+.auth-hero__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+  padding: 6px var(--space-4);
+  border-radius: var(--radius-pill);
+  background-color: var(--app-green-light);
+  color: var(--app-green);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.auth-hero__title {
+  margin-bottom: var(--space-4);
+  color: var(--app-white);
+  font-size: 44px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+.auth-hero__text {
+  max-width: 460px;
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+.auth-hero__footer {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ---------- Desktop (>= 1024px): two columns ---------- */
+@media (min-width: 1024px) {
+  .auth-page {
+    flex-direction: row;
+  }
+
+  .auth-hero {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px;
+    overflow: hidden;
+    background-color: var(--app-dark-100);
+    border-right: 1px solid var(--border-color);
+  }
+
+  .auth-panel {
+    flex: 0 0 480px;
+    padding: 40px;
+  }
+
+  .auth-brand {
+    display: none;
+  }
+}
