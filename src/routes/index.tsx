@@ -11,7 +11,7 @@ import { ProductsAdminPage } from '@pages/ProductsAdmin';
 import { NotFound } from '@pages/NotFound';
 import { NotAuthorized } from '@pages/NotAuthorized';
 import { CartPage } from '@pages/Cart';
-import { OrdersPage } from '@pages/Orders';
+import { OrdersPage } from '@pages/orders/OrdersPage';
 import { Availability } from '@pages/Availability';
 
 import { authStore } from '@state/auth.store';
