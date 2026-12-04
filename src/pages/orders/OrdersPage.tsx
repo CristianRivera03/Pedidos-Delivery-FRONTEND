@@ -7,7 +7,8 @@ import { authStore } from '@state/auth.store';
 import { ordersStore } from '@state/orders.store';
 import { CustomerOrdersView } from './CustomerOrdersView';
 import { AdminOrdersView } from './AdminOrdersView';
-import { LegacyOrdersView } from './LegacyOrdersView';
+import { KitchenOrdersView } from './KitchenOrdersView';
+import { DeliveryOrdersView } from './DeliveryOrdersView';
 import './orders.css';
 
 const ordersNav = NAV_ITEMS.find((item) => item.route === '/orders')!;
@@ -62,8 +63,11 @@ export const OrdersPage: Component = () => {
             <Match when={role() === 'ADMIN'}>
               <AdminOrdersView />
             </Match>
-            <Match when={role() === 'RESTAURANT' || role() === 'DELIVERY'}>
-              <LegacyOrdersView />
+            <Match when={role() === 'RESTAURANT'}>
+              <KitchenOrdersView />
+            </Match>
+            <Match when={role() === 'DELIVERY'}>
+              <DeliveryOrdersView />
             </Match>
           </Switch>
         </Show>
