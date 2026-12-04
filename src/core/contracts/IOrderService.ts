@@ -1,8 +1,4 @@
-import {
-  CheckoutDTO,
-  Order,
-  OrderStatus,
-} from '@core/entities/order.entity';
+import { CheckoutDTO, Order, OrderStatus } from '@core/entities/order.entity';
 
 export interface IOrderService {
   checkout(dto: CheckoutDTO, token: string): Promise<Order>;
@@ -18,9 +14,11 @@ export interface IOrderService {
     },
   ): Promise<Order[]>;
 
-  updateOrderStatus(
-    id: string,
-    status: OrderStatus,
-    token: string,
-  ): Promise<Order>;
+  updateOrderStatus(id: string, status: OrderStatus, token: string): Promise<Order>;
+
+  /** PATCH /orders/:id/accept: el repartidor toma un pedido de la bolsa. */
+  acceptOrder(id: string, token: string): Promise<Order>;
+
+  /** PATCH /orders/:id/assign: el Admin reasigna (respaldo). */
+  assignDelivery(id: string, deliveryUserId: string, token: string): Promise<Order>;
 }
