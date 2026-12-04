@@ -6,12 +6,19 @@ export type ApiErrorKind = 'domain' | 'security' | 'infrastructure' | 'network';
 export class ApiError extends Error {
   public readonly statusCode: number;
   public readonly type: string;
+  public readonly correlationId?: string;
 
-  constructor(message: string, statusCode: number, type = 'UnknownError') {
+  constructor(
+    message: string,
+    statusCode: number,
+    type = 'UnknownError',
+    correlationId?: string
+  ) {
     super(message);
     this.name = 'ApiError';
     this.statusCode = statusCode;
     this.type = type;
+    this.correlationId = correlationId;
     Object.setPrototypeOf(this, ApiError.prototype);
   }
 
