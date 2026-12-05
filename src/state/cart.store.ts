@@ -187,7 +187,7 @@ const cartStore = createRoot(() => {
   };
 
   // ---------- RF-05: Checkout ----------
-    const checkout = async (deliveryAddress: string): Promise<Order | null> => {
+    const checkout = async (deliveryAddress: string, deliveryReferences: string): Promise<Order | null> => {
     const token = authStore.token();
     if (!token) {
       setCheckoutError('Debes iniciar sesión para confirmar el pedido.');
@@ -201,6 +201,7 @@ const cartStore = createRoot(() => {
     const dto: CheckoutDTO = {
       paymentMethod: PAYMENT_METHOD,
       deliveryAddress: deliveryAddress.trim(),
+      deliveryReferences: deliveryReferences.trim(),
       items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
     };
 
