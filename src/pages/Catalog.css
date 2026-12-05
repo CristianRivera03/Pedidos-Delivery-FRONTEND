@@ -1,0 +1,368 @@
+/*
+ * Catálogo. Mobile-first: base = menos de 640px.
+ * Único breakpoint extra permitido (contrato §12.7): .catalog-grid con min-width 480px y 1280px.
+ */
+
+/* Con la píldora del carrito fija abajo (solo CUSTOMER) hay que dejarle espacio al final. */
+.catalog-page--has-cart {
+  padding-bottom: calc(var(--space-8) + var(--space-6));
+}
+
+.catalog-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.catalog-tag {
+  padding: var(--space-1) 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--app-green-light);
+  color: var(--app-green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.catalog-subtitle {
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.catalog-admin-note {
+  margin-top: var(--space-1);
+  color: var(--app-warning);
+  font-size: 13px;
+}
+
+/* ---------- Píldora del carrito: fija abajo en móvil, en el encabezado desde 1024px ---------- */
+.catalog-cart-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--app-dark-200);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  color: var(--app-white);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Versión del encabezado: oculta en móvil. */
+.catalog-cart-pill--header {
+  display: none;
+}
+
+/* Versión fija (se monta en <body>): solo móvil. */
+.catalog-cart-pill--fixed {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  z-index: 90;
+}
+
+.catalog-cart-pill__icon {
+  color: var(--app-green);
+}
+
+.catalog-cart-pill__count {
+  color: var(--app-green);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.catalog-cart-pill__total {
+  color: var(--text-secondary);
+}
+
+/* ---------- Búsqueda y categorías ---------- */
+.catalog-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background-color: var(--app-dark-100);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+/* El scroll horizontal vive aquí dentro, nunca en la página. */
+.catalog-chips {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-1);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.catalog-chips__label {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  margin-right: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  scroll-snap-align: start;
+}
+
+.catalog-chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  background-color: var(--app-dark-200);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: var(--transition-fast);
+}
+
+.catalog-chip--active {
+  background-color: var(--app-green);
+  border-color: var(--app-green);
+  color: var(--app-black);
+}
+
+/* ---------- Estados ---------- */
+.catalog-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: 60px 0;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.catalog-spin {
+  animation: spin 1s linear infinite;
+}
+
+.catalog-empty {
+  background-color: var(--app-dark-100);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.catalog-empty__title {
+  color: var(--app-white);
+  font-size: 18px;
+}
+
+.catalog-empty__text {
+  font-size: 14px;
+}
+
+/* ---------- Grid de productos ---------- */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.card.catalog-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* El resto del hover (fondo y sombra) viene de .card--interactive. */
+.card.catalog-card:hover {
+  transform: translateY(-4px);
+}
+
+.catalog-card__media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 170px;
+  overflow: hidden;
+  background-color: var(--app-dark-300);
+}
+
+.catalog-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.catalog-card__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.catalog-card__badge {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+.catalog-badge {
+  padding: var(--space-1) 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.catalog-badge--stock {
+  background-color: var(--app-green);
+  color: var(--app-black);
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .catalog-badge--stock {
+    background-color: color-mix(in srgb, var(--app-green) 90%, transparent);
+  }
+}
+
+.catalog-badge--soldout {
+  background-color: var(--app-danger);
+  color: var(--app-white);
+}
+
+.catalog-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.catalog-card__category {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--app-green);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.catalog-card__title {
+  margin-bottom: 6px;
+  color: var(--app-white);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.catalog-card__desc {
+  display: -webkit-box;
+  min-height: 36px;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.catalog-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+}
+
+.catalog-card__price-label,
+.catalog-card__price-net {
+  display: block;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.catalog-card__price {
+  color: var(--app-white);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* ---------- Paginación ---------- */
+.catalog-pagination {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--app-dark-100);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.catalog-pagination__info {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.catalog-pagination__info strong {
+  color: var(--app-white);
+}
+
+.catalog-pagination__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ---------- Grid: 2 columnas desde 480px ---------- */
+@media (min-width: 480px) {
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Tablet (>= 640px) ---------- */
+@media (min-width: 640px) {
+  .catalog-pagination {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-5);
+  }
+
+}
+
+/* ---------- Escritorio (>= 1024px): 3 columnas ---------- */
+@media (min-width: 1024px) {
+  .catalog-page--has-cart {
+    padding-bottom: 0;
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* La píldora pasa al encabezado y la fija desaparece. */
+  .catalog-cart-pill--header {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .catalog-cart-pill--fixed {
+    display: none;
+  }
+
+}
+
+/* ---------- Grid: 4 columnas desde 1280px ---------- */
+@media (min-width: 1280px) {
+  .catalog-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

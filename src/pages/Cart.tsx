@@ -1,5 +1,6 @@
-import { Component, For, Show, createSignal } from 'solid-js';
+import { Component, For, Show, createSignal, createUniqueId } from 'solid-js';
 import { A } from '@solidjs/router';
+import { Portal } from 'solid-js/web';
 import { MainLayout } from '@components/layout/MainLayout';
 import { Button } from '@components/ui/Button';
 import { Input } from '@components/ui/Input';
@@ -7,128 +8,118 @@ import { cartStore } from '@state/cart.store';
 import { authStore } from '@state/auth.store';
 import { formatMoney, ivaOf, priceWithIva } from '@core/entities/cart.entity';
 import {
+  isPlaceholderText,
+  placeholderMessage,
+  type PlaceholderField,
+} from '@core/utils/placeholder-text';
+import {
   ShoppingCart,
   Trash2,
   Plus,
   Minus,
   MapPin,
+  Phone,
   Banknote,
   AlertCircle,
   CheckCircle2,
   ShoppingBag,
   ArrowLeft,
 } from 'lucide-solid';
+import './Cart.css';
 
-const thStyle = {
-  padding: '12px 14px',
-  'text-align': 'left',
-  'font-size': '12px',
-  'font-weight': '700',
-  color: 'var(--text-muted)',
-  'text-transform': 'uppercase',
-  'letter-spacing': '0.4px',
-  'border-bottom': '1px solid var(--border-color)',
-  'white-space': 'nowrap',
-} as const;
+// Contrato §2.3: dirección y referencias de 5 a 255 caracteres
+const MIN_LENGTH = 5;
+const MAX_LENGTH = 255;
 
-const tdStyle = {
-  padding: '14px',
-  'font-size': '14px',
-  color: 'var(--app-white)',
-  'border-bottom': '1px solid var(--border-color)',
-  'vertical-align': 'middle',
-} as const;
-
-const qtyBtnStyle = {
-  width: '28px',
-  height: '28px',
-  display: 'flex',
-  'align-items': 'center',
-  'justify-content': 'center',
-  'border-radius': '50%',
-  border: '1px solid var(--border-color)',
-  'background-color': 'var(--app-dark-300)',
-  color: 'var(--app-white)',
-  cursor: 'pointer',
-} as const;
+const validateDeliveryText = (
+  value: string,
+  field: PlaceholderField,
+  tooShort: string,
+  tooLong: string,
+): string | null => {
+  if (value.length < MIN_LENGTH) return tooShort;
+  if (value.length > MAX_LENGTH) return tooLong;
+  if (isPlaceholderText(value)) return placeholderMessage(field);
+  return null;
+};
 
 export const CartPage: Component = () => {
+  const referencesId = createUniqueId();
   const [address, setAddress] = createSignal('');
+  const [references, setReferences] = createSignal('');
   const [addressError, setAddressError] = createSignal<string | null>(null);
+  const [referencesError, setReferencesError] = createSignal<string | null>(null);
+  // Referencias del último pedido confirmado (la pantalla de éxito las muestra)
+  const [deliveredReferences, setDeliveredReferences] = createSignal('');
 
   const isCustomer = () => authStore.userRole() === 'CUSTOMER';
 
   const handleCheckout = async () => {
-    const value = address().trim();
-    if (value.length < 5) {
-      setAddressError('La dirección de entrega debe tener al menos 5 caracteres');
-      return;
+    const addressValue = address().trim();
+    const referencesValue = references().trim();
+
+    const nextAddressError = validateDeliveryText(
+      addressValue,
+      'dirección',
+      'La dirección de entrega debe tener al menos 5 caracteres',
+      'La dirección no puede exceder 255 caracteres',
+    );
+    const nextReferencesError = validateDeliveryText(
+      referencesValue,
+      'referencias',
+      'Las referencias deben tener al menos 5 caracteres',
+      'Las referencias no pueden exceder 255 caracteres',
+    );
+    setAddressError(nextAddressError);
+    setReferencesError(nextReferencesError);
+    // Si algo falla no se llama al backend
+    if (nextAddressError || nextReferencesError) return;
+
+    const order = await cartStore.checkout(addressValue, referencesValue);
+    if (order) {
+      setDeliveredReferences(referencesValue);
+      setAddress('');
+      setReferences('');
     }
-    if (value.length > 255) {
-      setAddressError('La dirección no puede exceder 255 caracteres');
-      return;
-    }
-    setAddressError(null);
-        const order = await cartStore.checkout(value);
-    if (order) setAddress('');
   };
 
   return (
     <MainLayout>
-      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '24px' }}>
+      <div class="page cart-page">
         {/* Encabezado */}
-        <div style={{ display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', 'flex-wrap': 'wrap', gap: '16px' }}>
+        <div class="page-header">
           <div>
-            <div style={{ display: 'flex', 'align-items': 'center', gap: '10px' }}>
-              <h1 style={{ 'font-size': '28px', 'font-weight': '800', color: 'var(--app-white)', margin: '0' }}>
-                Carrito de Compras
-              </h1>
-              <span
-                style={{
-                  'background-color': 'var(--app-green-light)',
-                  color: 'var(--app-green)',
-                  padding: '4px 10px',
-                  'border-radius': 'var(--radius-pill)',
-                  'font-size': '12px',
-                  'font-weight': '700',
-                }}
-              >
-                RF-04 & RF-05
-              </span>
+            <div class="cart-title-row">
+              <h1 class="page-header__title">Carrito de Compras</h1>
+              <span class="cart-tag">RF-04 & RF-05</span>
             </div>
-            <p style={{ color: 'var(--text-secondary)', 'font-size': '14px', 'margin-top': '4px' }}>
-              Revisa tus productos, el IVA (13%) y confirma tu pedido.
-            </p>
+            <p class="cart-subtitle">Revisa tus productos, el IVA (13%) y confirma tu pedido.</p>
           </div>
-          <A href="/catalog" style={{ 'text-decoration': 'none' }}>
-            <Button variant="outline" size="sm" icon={<ArrowLeft size={14} />}>
-              Seguir comprando
-            </Button>
-          </A>
+          <div class="page-header__actions">
+            <A href="/catalog" class="cart-link">
+              <Button variant="outline" size="sm" icon={<ArrowLeft size={14} />}>
+                Seguir comprando
+              </Button>
+            </A>
+          </div>
         </div>
 
         {/* Confirmación de pedido (respuesta 201 del backend) */}
         <Show when={cartStore.lastOrder()}>
           {(order) => (
-            <div
-              class="animate-fade-in"
-              style={{
-                padding: '20px',
-                'background-color': 'var(--app-green-light)',
-                border: '1px solid var(--app-green)',
-                'border-radius': 'var(--radius-lg)',
-                display: 'flex',
-                'flex-direction': 'column',
-                gap: '10px',
-              }}
-            >
-              <div style={{ display: 'flex', 'align-items': 'center', gap: '10px', color: 'var(--app-green)', 'font-weight': '800', 'font-size': '16px' }}>
+            <div class="cart-success animate-fade-in">
+              <div class="cart-success__title">
                 <CheckCircle2 size={22} />
                 ¡Pedido confirmado! Estado: {order().status}
               </div>
-              <div style={{ color: 'var(--app-white)', 'font-size': '14px', display: 'grid', gap: '4px' }}>
-                <span>N.º de pedido: <strong>{order().id}</strong></span>
+              <div class="cart-success__body">
+                <span>
+                  N.º de pedido: <strong>{order().id}</strong>
+                </span>
                 <span>Entrega en: {order().deliveryAddress}</span>
+                <Show when={deliveredReferences()}>
+                  <span>Referencias: {deliveredReferences()}</span>
+                </Show>
                 <span>Pago: Efectivo contra entrega (al recibir el pedido)</span>
                 <span>
                   Subtotal: {formatMoney(order().subtotal)} · IVA 13%: {formatMoney(order().taxAmount)} ·{' '}
@@ -146,22 +137,15 @@ export const CartPage: Component = () => {
 
         {/* Error del checkout (400 / 404 / 409 del backend) */}
         <Show when={cartStore.checkoutError()}>
-          <div
-            style={{
-              padding: '16px',
-              'background-color': 'var(--app-danger-light)',
-              border: '1px solid var(--app-danger)',
-              'border-radius': 'var(--radius-md)',
-              color: 'var(--app-danger)',
-              display: 'flex',
-              'align-items': 'center',
-              gap: '10px',
-              'font-size': '14px',
-            }}
-          >
+          <div class="alert alert--error">
             <AlertCircle size={20} />
-            <span style={{ flex: '1' }}>{cartStore.checkoutError()}</span>
-            <Button variant="ghost" size="sm" onClick={() => cartStore.clearCheckoutError()}>
+            <span class="cart-alert__text">{cartStore.checkoutError()}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label="Cerrar aviso"
+              onClick={() => cartStore.clearCheckoutError()}
+            >
               ✕
             </Button>
           </div>
@@ -169,25 +153,11 @@ export const CartPage: Component = () => {
 
         {/* Carrito vacío */}
         <Show when={cartStore.isEmpty()}>
-          <div
-            style={{
-              padding: '60px 20px',
-              'text-align': 'center',
-              'background-color': 'var(--app-dark-100)',
-              border: '1px solid var(--border-color)',
-              'border-radius': 'var(--radius-lg)',
-              display: 'flex',
-              'flex-direction': 'column',
-              'align-items': 'center',
-              gap: '12px',
-            }}
-          >
-            <ShoppingBag size={48} color="var(--text-muted)" />
-            <h3 style={{ color: 'var(--app-white)', 'font-size': '18px', margin: '0' }}>Tu carrito está vacío</h3>
-            <p style={{ color: 'var(--text-muted)', 'font-size': '14px', margin: '0' }}>
-              Agrega productos desde el catálogo.
-            </p>
-            <A href="/catalog" style={{ 'text-decoration': 'none' }}>
+          <div class="empty-state cart-empty">
+            <ShoppingBag size={48} />
+            <h3 class="cart-empty__title">Tu carrito está vacío</h3>
+            <p class="cart-empty__text">Agrega productos desde el catálogo.</p>
+            <A href="/catalog" class="cart-link">
               <Button variant="primary" size="sm" icon={<ShoppingCart size={14} />}>
                 Ir al catálogo
               </Button>
@@ -196,89 +166,129 @@ export const CartPage: Component = () => {
         </Show>
 
         <Show when={!cartStore.isEmpty()}>
-          {/* Tabla de productos con precio sin IVA / con IVA */}
-          <div
-            style={{
-              'background-color': 'var(--app-dark-100)',
-              border: '1px solid var(--border-color)',
-              'border-radius': 'var(--radius-lg)',
-              'overflow-x': 'auto',
-            }}
-          >
-            <table style={{ width: '100%', 'border-collapse': 'collapse', 'min-width': '860px' }}>
+          {/* Móvil / tablet: una tarjeta por producto */}
+          <ul class="cart-list">
+            <For each={cartStore.items}>
+              {(item) => (
+                <li class="cart-item">
+                  <div class="cart-thumb">
+                    <Show when={item.imageUrl} fallback={<ShoppingBag size={22} />}>
+                      <img class="cart-thumb__img" src={item.imageUrl!} alt={item.name} />
+                    </Show>
+                  </div>
+                  <div class="cart-item__info">
+                    <div class="cart-item__name">{item.name}</div>
+                    <div class="cart-item__stock">Disponibles: {item.stock}</div>
+                    {/* D4: badge de agotado por ítem */}
+                    <div class="cart-item__price">
+                      {formatMoney(priceWithIva(item.unitPrice))}
+                      <span class="cart-item__net">Sin IVA: {formatMoney(item.unitPrice)}</span>
+                    </div>
+                  </div>
+                  <div class="cart-item__footer">
+                    <div class="cart-qty">
+                      <button
+                        type="button"
+                        class="cart-qty__btn"
+                        onClick={() => cartStore.decrement(item.productId)}
+                        aria-label={`Quitar una unidad de ${item.name}`}
+                      >
+                        <Minus size={16} />
+                      </button>
+                      <span class="cart-qty__value">{item.quantity}</span>
+                      <button
+                        type="button"
+                        class="cart-qty__btn"
+                        disabled={item.quantity >= item.stock}
+                        onClick={() => cartStore.increment(item.productId)}
+                        aria-label={`Agregar una unidad de ${item.name}`}
+                      >
+                        <Plus size={16} />
+                      </button>
+                    </div>
+                    <div class="cart-item__subtotal">
+                      <span>Subtotal con IVA</span>
+                      <strong>{formatMoney(cartStore.lineSubtotalWithIva(item))}</strong>
+                    </div>
+                    <button type="button" class="cart-remove" onClick={() => cartStore.removeItem(item.productId)}>
+                      <Trash2 size={14} />
+                      Quitar
+                    </button>
+                  </div>
+                </li>
+              )}
+            </For>
+          </ul>
+
+          {/* Escritorio: tabla con precio sin IVA / con IVA */}
+          <div class="cart-table-wrap">
+            <table class="data-table cart-table">
               <thead>
                 <tr>
-                  <th style={thStyle}>Producto</th>
-                  <th style={{ ...thStyle, 'text-align': 'right' }}>Precio sin IVA</th>
-                  <th style={{ ...thStyle, 'text-align': 'right' }}>IVA (13%)</th>
-                  <th style={{ ...thStyle, 'text-align': 'right' }}>Precio con IVA</th>
-                  <th style={{ ...thStyle, 'text-align': 'center' }}>Cantidad</th>
-                  <th style={{ ...thStyle, 'text-align': 'right' }}>Subtotal sin IVA</th>
-                  <th style={{ ...thStyle, 'text-align': 'right' }}>Subtotal con IVA</th>
-                  <th style={{ ...thStyle, 'text-align': 'center' }}>Quitar</th>
+                  <th>Producto</th>
+                  <th class="cart-table__right">Precio sin IVA</th>
+                  <th class="cart-table__right">IVA (13%)</th>
+                  <th class="cart-table__right">Precio con IVA</th>
+                  <th class="cart-table__center">Cantidad</th>
+                  <th class="cart-table__right">Subtotal sin IVA</th>
+                  <th class="cart-table__right">Subtotal con IVA</th>
+                  <th class="cart-table__center">Quitar</th>
                 </tr>
               </thead>
               <tbody>
                 <For each={cartStore.items}>
                   {(item) => (
                     <tr>
-                      <td style={tdStyle}>
-                        <div style={{ display: 'flex', 'align-items': 'center', gap: '12px' }}>
-                          <div
-                            style={{
-                              width: '44px',
-                              height: '44px',
-                              'border-radius': 'var(--radius-sm)',
-                              'background-color': 'var(--app-dark-300)',
-                              overflow: 'hidden',
-                              display: 'flex',
-                              'align-items': 'center',
-                              'justify-content': 'center',
-                              'flex-shrink': '0',
-                            }}
-                          >
-                            <Show when={item.imageUrl} fallback={<ShoppingBag size={18} color="var(--text-muted)" />}>
-                              <img src={item.imageUrl!} alt={item.name} style={{ width: '100%', height: '100%', 'object-fit': 'cover' }} />
+                      <td>
+                        <div class="cart-product">
+                          <div class="cart-thumb">
+                            <Show when={item.imageUrl} fallback={<ShoppingBag size={18} />}>
+                              <img class="cart-thumb__img" src={item.imageUrl!} alt={item.name} />
                             </Show>
                           </div>
                           <div>
-                            <div style={{ 'font-weight': '700' }}>{item.name}</div>
-                            <div style={{ 'font-size': '12px', color: 'var(--text-muted)' }}>Disponibles: {item.stock}</div>
+                            <div class="cart-table__strong">{item.name}</div>
+                            <div class="cart-item__stock">Disponibles: {item.stock}</div>
+                            {/* D4: badge de agotado por ítem */}
                           </div>
                         </div>
                       </td>
-                      <td style={{ ...tdStyle, 'text-align': 'right' }}>{formatMoney(item.unitPrice)}</td>
-                      <td style={{ ...tdStyle, 'text-align': 'right', color: 'var(--text-secondary)' }}>
-                        {formatMoney(ivaOf(item.unitPrice))}
-                      </td>
-                      <td style={{ ...tdStyle, 'text-align': 'right', 'font-weight': '700' }}>
-                        {formatMoney(priceWithIva(item.unitPrice))}
-                      </td>
-                      <td style={tdStyle}>
-                        <div style={{ display: 'flex', 'align-items': 'center', 'justify-content': 'center', gap: '10px' }}>
-                          <button style={qtyBtnStyle} onClick={() => cartStore.decrement(item.productId)} title="Quitar uno">
+                      <td class="cart-table__right">{formatMoney(item.unitPrice)}</td>
+                      <td class="cart-table__right cart-table__muted">{formatMoney(ivaOf(item.unitPrice))}</td>
+                      <td class="cart-table__right cart-table__strong">{formatMoney(priceWithIva(item.unitPrice))}</td>
+                      <td>
+                        <div class="cart-qty">
+                          <button
+                            type="button"
+                            class="cart-qty__btn"
+                            onClick={() => cartStore.decrement(item.productId)}
+                            aria-label={`Quitar una unidad de ${item.name}`}
+                          >
                             <Minus size={14} />
                           </button>
-                          <span style={{ 'min-width': '24px', 'text-align': 'center', 'font-weight': '700' }}>{item.quantity}</span>
+                          <span class="cart-qty__value">{item.quantity}</span>
                           <button
-                            style={{ ...qtyBtnStyle, opacity: item.quantity >= item.stock ? '0.4' : '1' }}
+                            type="button"
+                            class="cart-qty__btn"
                             disabled={item.quantity >= item.stock}
                             onClick={() => cartStore.increment(item.productId)}
-                            title="Agregar uno"
+                            aria-label={`Agregar una unidad de ${item.name}`}
                           >
                             <Plus size={14} />
                           </button>
                         </div>
                       </td>
-                      <td style={{ ...tdStyle, 'text-align': 'right' }}>{formatMoney(cartStore.lineSubtotal(item))}</td>
-                      <td style={{ ...tdStyle, 'text-align': 'right', 'font-weight': '700', color: 'var(--app-green)' }}>
+                      <td class="cart-table__right">{formatMoney(cartStore.lineSubtotal(item))}</td>
+                      <td class="cart-table__right cart-table__accent">
                         {formatMoney(cartStore.lineSubtotalWithIva(item))}
                       </td>
-                      <td style={{ ...tdStyle, 'text-align': 'center' }}>
+                      <td class="cart-table__center">
                         <button
+                          type="button"
+                          class="cart-remove"
                           onClick={() => cartStore.removeItem(item.productId)}
+                          aria-label={`Eliminar ${item.name} del carrito`}
                           title="Eliminar del carrito"
-                          style={{ ...qtyBtnStyle, margin: '0 auto', color: 'var(--app-danger)', 'border-color': 'var(--app-danger)' }}
                         >
                           <Trash2 size={14} />
                         </button>
@@ -290,50 +300,67 @@ export const CartPage: Component = () => {
             </table>
           </div>
 
-          {/* Resumen + Checkout */}
-          <div style={{ display: 'grid', 'grid-template-columns': 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
-            {/* Datos de entrega */}
-            <div
-              style={{
-                'background-color': 'var(--app-dark-100)',
-                border: '1px solid var(--border-color)',
-                'border-radius': 'var(--radius-lg)',
-                padding: '20px',
-                display: 'flex',
-                'flex-direction': 'column',
-                gap: '16px',
-              }}
-            >
-              <h3 style={{ margin: '0', color: 'var(--app-white)', 'font-size': '17px' }}>Datos de entrega</h3>
+          {/* D4: aviso de productos no disponibles */}
+
+          {/* Datos de entrega + resumen */}
+          <div class="cart-checkout">
+            <div class="card cart-panel">
+              <h3 class="cart-panel__title">Datos de entrega</h3>
+
+              {/* 1. Dirección exacta */}
               <Input
-                label="Dirección de entrega"
-                placeholder="Ej: 4a Calle Poniente, San Miguel"
+                label="Dirección exacta"
+                placeholder="Ej.: Col. Escalón, calle 3 #45"
                 value={address()}
                 onInput={(e) => setAddress(e.currentTarget.value)}
                 error={addressError() ?? undefined}
                 icon={<MapPin size={16} />}
-                maxLength={255}
+                maxLength={MAX_LENGTH}
               />
-              {/* Método de pago único: efectivo contra entrega (pasarelas de tarjeta excluidas) */}
+
+              {/* 2. Referencias (obligatorio, 5 a 255 caracteres) */}
+              <div class="field">
+                <label class="field__label" for={referencesId}>
+                  Referencias
+                </label>
+                <textarea
+                  id={referencesId}
+                  class="field__control cart-references"
+                  rows={2}
+                  placeholder="Ej.: Portón negro frente a la tienda La Esperanza"
+                  value={references()}
+                  onInput={(e) => setReferences(e.currentTarget.value)}
+                  aria-invalid={referencesError() ? 'true' : undefined}
+                  aria-describedby={referencesError() ? `${referencesId}-error` : undefined}
+                />
+                <Show when={referencesError()}>
+                  <span id={`${referencesId}-error`} class="field__error">
+                    {referencesError()}
+                  </span>
+                </Show>
+              </div>
+
+              {/* 3. Teléfono de contacto (solo lectura) */}
+              <div class="cart-contact">
+                <div class="cart-contact__main">
+                  <Phone size={16} />
+                  <span>
+                    Te llamaremos al <strong>{authStore.user()?.phone}</strong>
+                  </span>
+                </div>
+                <span class="cart-contact__note">
+                  ¿No es tu número? Actualízalo en tu perfil o avisa al restaurante
+                </span>
+              </div>
+
+              {/* 4. Método de pago único: efectivo contra entrega (pasarelas de tarjeta excluidas) */}
               <div>
-                <span style={{ 'font-size': '13px', 'font-weight': '600', color: 'var(--app-gray-300)' }}>Método de pago</span>
-                <div
-                  style={{
-                    display: 'flex',
-                    'align-items': 'center',
-                    gap: '12px',
-                    'margin-top': '6px',
-                    padding: '12px 14px',
-                    'border-radius': 'var(--radius-md)',
-                    border: '1px solid var(--app-green)',
-                    'background-color': 'var(--app-green-light)',
-                    color: 'var(--app-green)',
-                  }}
-                >
+                <span class="cart-payment__label">Método de pago</span>
+                <div class="cart-payment__box">
                   <Banknote size={20} />
-                  <div style={{ flex: '1' }}>
-                    <div style={{ 'font-weight': '700', 'font-size': '14px' }}>Efectivo contra entrega</div>
-                    <div style={{ 'font-size': '12px', color: 'var(--text-secondary)' }}>
+                  <div class="cart-payment__text">
+                    <div class="cart-payment__name">Efectivo contra entrega</div>
+                    <div class="cart-payment__hint">
                       Pagas al repartidor cuando recibes tu pedido. Pagos con tarjeta no disponibles.
                     </div>
                   </div>
@@ -342,55 +369,58 @@ export const CartPage: Component = () => {
             </div>
 
             {/* Resumen de totales */}
-            <div
-              style={{
-                'background-color': 'var(--app-dark-100)',
-                border: '1px solid var(--border-color)',
-                'border-radius': 'var(--radius-lg)',
-                padding: '20px',
-                display: 'flex',
-                'flex-direction': 'column',
-                gap: '12px',
-              }}
-            >
-              <h3 style={{ margin: '0', color: 'var(--app-white)', 'font-size': '17px' }}>Resumen del pedido</h3>
-              <div style={{ display: 'flex', 'justify-content': 'space-between', color: 'var(--text-secondary)', 'font-size': '14px' }}>
+            <div class="card cart-panel cart-summary">
+              <h3 class="cart-panel__title">Resumen del pedido</h3>
+              <div class="cart-summary__row">
                 <span>Unidades</span>
                 <span>{cartStore.totals().itemsCount}</span>
               </div>
-              <div style={{ display: 'flex', 'justify-content': 'space-between', color: 'var(--text-secondary)', 'font-size': '14px' }}>
+              <div class="cart-summary__row">
                 <span>Subtotal (sin IVA)</span>
                 <span>{formatMoney(cartStore.totals().subtotal)}</span>
               </div>
-              <div style={{ display: 'flex', 'justify-content': 'space-between', color: 'var(--text-secondary)', 'font-size': '14px' }}>
+              <div class="cart-summary__row">
                 <span>IVA (13%)</span>
                 <span>{formatMoney(cartStore.totals().taxAmount)}</span>
               </div>
-              <div
-                style={{
-                  display: 'flex',
-                  'justify-content': 'space-between',
-                  'border-top': '1px solid var(--border-color)',
-                  'padding-top': '12px',
-                  color: 'var(--app-white)',
-                  'font-size': '20px',
-                  'font-weight': '800',
-                }}
-              >
+              <div class="cart-summary__total">
                 <span>Total (con IVA)</span>
-                <span style={{ color: 'var(--app-green)' }}>{formatMoney(cartStore.totals().total)}</span>
+                <span class="cart-summary__total-value">{formatMoney(cartStore.totals().total)}</span>
               </div>
 
               <Show when={!isCustomer()}>
-                <div style={{ 'font-size': '13px', color: 'var(--app-danger)' }}>
-                  Solo usuarios con rol CLIENTE pueden confirmar pedidos.
-                </div>
+                <div class="cart-summary__role">Solo usuarios con rol CLIENTE pueden confirmar pedidos.</div>
               </Show>
 
+              <div class="cart-summary__confirm">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  isLoading={cartStore.isSubmitting()}
+                  disabled={!isCustomer() || cartStore.isEmpty()}
+                  onClick={handleCheckout}
+                  icon={<ShoppingCart size={18} />}
+                >
+                  Confirmar pedido
+                </Button>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => cartStore.clear()} icon={<Trash2 size={14} />}>
+                Vaciar carrito
+              </Button>
+            </div>
+          </div>
+
+          {/* Móvil: barra fija con el total y el botón de confirmar. Va en <body> con Portal porque <main>
+              conserva un transform (animate-fade-in) y eso rompe position: fixed. */}
+          <Portal>
+            <div class="cart-checkout-bar">
+              <div class="cart-checkout-bar__total">
+                <span>Total (con IVA)</span>
+                <span class="cart-checkout-bar__amount">{formatMoney(cartStore.totals().total)}</span>
+              </div>
               <Button
                 variant="primary"
-                size="lg"
-                fullWidth
                 isLoading={cartStore.isSubmitting()}
                 disabled={!isCustomer() || cartStore.isEmpty()}
                 onClick={handleCheckout}
@@ -398,11 +428,8 @@ export const CartPage: Component = () => {
               >
                 Confirmar pedido
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => cartStore.clear()} icon={<Trash2 size={14} />}>
-                Vaciar carrito
-              </Button>
             </div>
-          </div>
+          </Portal>
         </Show>
       </div>
     </MainLayout>
