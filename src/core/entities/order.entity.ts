@@ -31,5 +31,6 @@ export interface Order {
 export interface CheckoutDTO {
   paymentMethod: PaymentMethod;
   deliveryAddress: string;
+  deliveryReferences: string;
   items: { productId: string; quantity: number }[];
 }
