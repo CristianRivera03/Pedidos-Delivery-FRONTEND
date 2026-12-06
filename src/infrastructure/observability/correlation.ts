@@ -1,25 +1,33 @@
-// Correlación de peticiones/eventos en el cliente (contrato §12.6, dependencia I5).
+
 export const CORRELATION_HEADER = 'x-correlation-id';
 
-export function newCorrelationId(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
-  return `cid-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
+let sessionCorrelationId: string | undefined;
 
-// Un identificador por carga de página: se usa en el handshake del socket para poder
-// correlacionar todos los eventos recibidos durante esa sesión del navegador.
-const sessionCorrelationId = newCorrelationId();
+export function newCorrelationId(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID();
+  }
+
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+    const value = Math.floor(Math.random() * 16);
+    return (char === 'x' ? value : (value & 3) | 8).toString(16);
+  });
+}
 
 export function getSessionCorrelationId(): string {
-  return sessionCorrelationId;
+  return (sessionCorrelationId ??= newCorrelationId());
 }
 
-/** `console.info('[trace]', ...)` solo si `localStorage['debug:trace'] === '1'`. */
-export function logTrace(kind: 'http' | 'ws', data: Record<string, unknown>): void {
+export function logTrace(
+  kind: 'http' | 'ws',
+  data: Record<string, unknown>
+): void {
   try {
-    if (localStorage.getItem('debug:trace') !== '1') return;
+    if (globalThis.localStorage?.getItem('debug:trace') === '1') {
+      // eslint-disable-next-line no-console
+      console.info('[trace]', { ...data, kind });
+    }
   } catch {
-    return;
+    // La observabilidad no debe interrumpir la aplicación.
   }
-  console.info('[trace]', { kind, ...data });
 }
