@@ -145,21 +145,9 @@ export const CategoriesPage: Component = () => {
               <h1 style={{ 'font-size': '28px', 'font-weight': '800', color: 'var(--app-white)', margin: '0' }}>
                 Gestión de Categorías
               </h1>
-              <span
-                style={{
-                  'background-color': 'var(--app-green-light)',
-                  color: 'var(--app-green)',
-                  padding: '4px 10px',
-                  'border-radius': 'var(--radius-pill)',
-                  'font-size': '12px',
-                  'font-weight': '700',
-                }}
-              >
-                RF-03 CRUD
-              </span>
             </div>
             <p style={{ color: 'var(--text-secondary)', 'font-size': '14px', 'margin-top': '4px' }}>
-              Administra las categorías del menú bajo Clean Architecture y Repository Pattern.
+              Administra las categorías del menú.
             </p>
           </div>
 

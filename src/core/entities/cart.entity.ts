@@ -10,6 +10,7 @@ export interface CartItem {
   unitPrice: number; // Precio SIN IVA (tal como viene de la API)
   quantity: number;
   stock: number; // Stock disponible al momento de agregarlo (para no pasarse)
+  isAvailable?: boolean; // undefined = disponible; false = Cocina lo marcó agotado (D4)
 }
 
 export interface CartTotals {

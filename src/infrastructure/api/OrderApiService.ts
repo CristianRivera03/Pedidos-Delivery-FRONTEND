@@ -1,6 +1,7 @@
 import { IOrderService } from '@core/contracts/IOrderService';
 import { IHttpClient } from '@core/contracts/IHttpClient';
 import { CheckoutDTO, Order, OrderStatus } from '@core/entities/order.entity';
+import { OrderMetrics } from '@core/entities/order-metrics.entity';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -146,6 +147,13 @@ export class OrderApiService implements IOrderService {
       { deliveryUserId },
       { headers: { Authorization: `Bearer ${token}` } },
     );
+    return response.data;
+  }
+
+  async getMetrics(token: string): Promise<OrderMetrics> {
+    const response = await this.httpClient.get<ApiResponse<OrderMetrics>>('/orders/metrics', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     return response.data;
   }
 }

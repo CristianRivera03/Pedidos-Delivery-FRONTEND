@@ -6,6 +6,7 @@ import { Button } from '@components/ui/Button';
 import { cartStore } from '@state/cart.store';
 import { LogOut, Menu, ShoppingCart, User as UserIcon } from 'lucide-solid';
 import { NAV_ITEMS, canAccess, type NavItem } from '@config/access';
+import { RealtimeStatusBadge } from '@components/ui/RealtimeStatusBadge';
 import './Navbar.css';
 
 export const Navbar: Component = () => {
@@ -86,7 +87,7 @@ export const Navbar: Component = () => {
 
         {/* User Actions */}
         <div class="navbar-end">
-          {/* D3: <RealtimeStatusBadge /> */}
+          <RealtimeStatusBadge />
           <Show
             when={authStore.isAuthenticated()}
             fallback={

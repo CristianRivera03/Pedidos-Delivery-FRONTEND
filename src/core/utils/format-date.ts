@@ -41,3 +41,29 @@ export function minutesSince(iso: string | null | undefined, now: Date = new Dat
   if (!date) return 0;
   return Math.max(0, Math.floor((now.getTime() - date.getTime()) / 60_000));
 }
+
+/**
+ * Antigüedad legible: "hace un momento", "hace 12 min", "hace 3 h 05 min", "hace 2 días".
+ * `now` se puede inyectar en tests.
+ */
+export function formatAge(iso: string | null | undefined, now: Date = new Date()): string {
+  if (!parse(iso)) return '—';
+  const minutes = minutesSince(iso, now);
+  if (minutes < 1) return 'hace un momento';
+  if (minutes < 60) return `hace ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    const rest = minutes % 60;
+    return rest === 0 ? `hace ${hours} h` : `hace ${hours} h ${String(rest).padStart(2, '0')} min`;
+  }
+  const days = Math.floor(hours / 24);
+  return days === 1 ? 'hace 1 día' : `hace ${days} días`;
+}
+
+/** Hora si es de hoy (El Salvador); fecha y hora si es de otro día. */
+export function formatWhen(iso: string | null | undefined, now: Date = new Date()): string {
+  const date = parse(iso);
+  if (!date) return '—';
+  const day = (d: Date) => dateTimeFormatter.format(d).slice(0, 10);
+  return day(date) === day(now) ? timeFormatter.format(date) : dateTimeFormatter.format(date);
+}

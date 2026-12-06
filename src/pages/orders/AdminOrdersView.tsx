@@ -9,7 +9,7 @@ import {
   shortOrderId,
 } from '@core/entities/order-status';
 import { formatMoney } from '@core/entities/cart.entity';
-import { formatDateTime, formatTime, minutesSince } from '@core/utils/format-date';
+import { formatDateTime, formatTime, formatWhen, formatAge } from '@core/utils/format-date';
 import { telHref } from '@core/utils/contact-links';
 import { Button } from '@components/ui/Button';
 import { ConfirmDialog } from '@components/ui/ConfirmDialog';
@@ -19,6 +19,7 @@ import { orderService, userService } from '@infrastructure/services';
 import { OrderStatusPill } from './components/OrderStatusPill';
 import { OrderItemsList } from './components/OrderItemsList';
 import { OrderTotals } from './components/OrderTotals';
+import { OrderDetailModal } from './components/OrderDetailModal';
 import { actionErrorMessage, runOrderAction } from './order-actions';
 import { useDesktop } from './use-desktop';
 
@@ -290,12 +291,12 @@ const AdminOrderCard: Component<AdminOrderCardProps> = (props) => {
   const busyCourier = (id: string) => isDeliveryBusy(ordersStore.orders(), id);
 
   return (
-    <article class="card orders-card" classList={{ 'orders-card--open': props.open }}>
+    <article class="card orders-card">
       <header class="orders-card__head">
         <div class="orders-card__id">
           <strong>{shortOrderId(props.order.id)}</strong>
           <span class="text-muted">
-            {formatTime(props.order.createdAt)} · hace {minutesSince(props.order.createdAt)} min
+            {formatWhen(props.order.createdAt)} · {formatAge(props.order.createdAt)}
           </span>
         </div>
         <OrderStatusPill status={props.order.status} />
@@ -376,14 +377,24 @@ const AdminOrderCard: Component<AdminOrderCardProps> = (props) => {
       <button
         type="button"
         class="orders-card__toggle"
-        aria-expanded={props.open}
+        aria-haspopup="dialog"
         onClick={() => props.onToggle()}
       >
-        {props.open ? 'Ocultar detalle' : 'Ver detalle'}
+        Ver detalle
       </button>
 
-      <Show when={props.open}>
+      <OrderDetailModal
+        open={props.open}
+        title={`Pedido ${shortOrderId(props.order.id)}`}
+        status={props.order.status}
+        onClose={() => props.onToggle()}
+      >
         <div class="orders-card__detail stack">
+          <Show when={props.error}>
+            <div class="alert alert--error" role="alert">
+              {props.error}
+            </div>
+          </Show>
           <OrderItemsList items={props.order.items} />
           <OrderTotals order={props.order} />
           <dl class="orders-facts">
@@ -470,7 +481,7 @@ const AdminOrderCard: Component<AdminOrderCardProps> = (props) => {
             </div>
           </Show>
         </div>
-      </Show>
+      </OrderDetailModal>
     </article>
   );
 };

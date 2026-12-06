@@ -10,7 +10,7 @@ import {
   shortOrderId,
 } from '@core/entities/order-status';
 import { formatMoney } from '@core/entities/cart.entity';
-import { formatTime, minutesSince } from '@core/utils/format-date';
+import { formatTime, formatAge } from '@core/utils/format-date';
 import { mapsHref, telHref } from '@core/utils/contact-links';
 import { ApiError } from '@core/errors/ApiError';
 import { Button } from '@components/ui/Button';
@@ -149,7 +149,7 @@ export const DeliveryOrdersView: Component = () => {
                 <header class="orders-card__head">
                   <div class="orders-card__id">
                     <strong>{shortOrderId(order.id)}</strong>
-                    <span class="text-muted">hace {minutesSince(order.createdAt)} min</span>
+                    <span class="text-muted">{formatAge(order.createdAt)}</span>
                   </div>
                   <OrderStatusPill status={order.status} />
                 </header>
