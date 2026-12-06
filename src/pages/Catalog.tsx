@@ -1,4 +1,5 @@
-import { Component, createSignal, onMount, For, Show } from 'solid-js';
+import { Component, createSignal, onCleanup, onMount, For, Show } from 'solid-js';
+import { realtimeStore } from '@state/realtime.store';
 import { MainLayout } from '@components/layout/MainLayout';
 import { Product, PaginationMeta, isSoldOut } from '@core/entities/product.entity';
 import { Category } from '@core/entities/category.entity';
@@ -65,6 +66,18 @@ export const Catalog: Component = () => {
     fetchCategories();
     fetchProducts();
   });
+
+  // Tiempo real: refleja cambios de disponibilidad/stock sin recargar (contrato §12.4).
+  onCleanup(
+    realtimeStore.on('product:availability', ({ data }) =>
+      setProducts((list) =>
+        list.map((p) =>
+          p.id === data.productId ? { ...p, isAvailable: data.isAvailable, stock: data.stock } : p,
+        ),
+      ),
+    ),
+  );
+  onCleanup(realtimeStore.onReconnect(() => fetchProducts()));
 
   const handleCategorySelect = (catId: string) => {
     clearTimeout(searchTimer); // cancela una búsqueda pendiente: evita una petición doble
