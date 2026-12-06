@@ -1,4 +1,4 @@
-import { Component, For, Show, createSignal, createUniqueId } from 'solid-js';
+import { Component, For, Show, createSignal, createUniqueId, onMount } from 'solid-js';
 import { A } from '@solidjs/router';
 import { Portal } from 'solid-js/web';
 import { MainLayout } from '@components/layout/MainLayout';
@@ -53,6 +53,18 @@ export const CartPage: Component = () => {
   const [deliveredReferences, setDeliveredReferences] = createSignal('');
 
   const isCustomer = () => authStore.userRole() === 'CUSTOMER';
+
+  // Revalida el carrito guardado de una sesión anterior al abrir la página (contrato §12.5).
+  onMount(() => {
+    if (!cartStore.isEmpty()) void cartStore.refreshStock();
+  });
+
+  const itemBlocked = (productId: string) => cartStore.blockingItems().some((i) => i.productId === productId);
+  const itemBadge = (item: { isAvailable?: boolean; stock: number; quantity: number }): string | null => {
+    if (item.isAvailable === false || item.stock <= 0) return 'Agotado';
+    if (item.quantity > item.stock) return `Solo quedan ${item.stock}`;
+    return null;
+  };
 
   const handleCheckout = async () => {
     const addressValue = address().trim();
@@ -170,7 +182,7 @@ export const CartPage: Component = () => {
           <ul class="cart-list">
             <For each={cartStore.items}>
               {(item) => (
-                <li class="cart-item">
+                <li class="cart-item" classList={{ 'cart-item--blocked': itemBlocked(item.productId) }}>
                   <div class="cart-thumb">
                     <Show when={item.imageUrl} fallback={<ShoppingBag size={22} />}>
                       <img class="cart-thumb__img" src={item.imageUrl!} alt={item.name} />
@@ -179,7 +191,9 @@ export const CartPage: Component = () => {
                   <div class="cart-item__info">
                     <div class="cart-item__name">{item.name}</div>
                     <div class="cart-item__stock">Disponibles: {item.stock}</div>
-                    {/* D4: badge de agotado por ítem */}
+                    <Show when={itemBadge(item)}>
+                      <span class="badge badge--danger cart-item__badge">{itemBadge(item)}</span>
+                    </Show>
                     <div class="cart-item__price">
                       {formatMoney(priceWithIva(item.unitPrice))}
                       <span class="cart-item__net">Sin IVA: {formatMoney(item.unitPrice)}</span>
@@ -238,7 +252,7 @@ export const CartPage: Component = () => {
               <tbody>
                 <For each={cartStore.items}>
                   {(item) => (
-                    <tr>
+                    <tr classList={{ 'cart-item--blocked': itemBlocked(item.productId) }}>
                       <td>
                         <div class="cart-product">
                           <div class="cart-thumb">
@@ -249,7 +263,9 @@ export const CartPage: Component = () => {
                           <div>
                             <div class="cart-table__strong">{item.name}</div>
                             <div class="cart-item__stock">Disponibles: {item.stock}</div>
-                            {/* D4: badge de agotado por ítem */}
+                            <Show when={itemBadge(item)}>
+                              <span class="badge badge--danger cart-item__badge">{itemBadge(item)}</span>
+                            </Show>
                           </div>
                         </div>
                       </td>
@@ -300,7 +316,29 @@ export const CartPage: Component = () => {
             </table>
           </div>
 
-          {/* D4: aviso de productos no disponibles */}
+          {/* Productos agotados o con menos stock que lo pedido: bloquean el pago (contrato §12.5) */}
+          <Show when={cartStore.blockingItems().length > 0}>
+            <div class="alert alert--warning" role="alert">
+              <AlertCircle size={20} />
+              <div class="cart-alert__text">
+                <span>
+                  Algunos productos ya no están disponibles. Quítalos o ajusta la cantidad para continuar.
+                </span>
+                <ul class="cart-blocking-list">
+                  <For each={cartStore.blockingItems()}>
+                    {(item) => (
+                      <li>
+                        {item.name} — {itemBadge(item)}
+                        <button type="button" class="cart-remove" onClick={() => cartStore.removeItem(item.productId)}>
+                          Quitar
+                        </button>
+                      </li>
+                    )}
+                  </For>
+                </ul>
+              </div>
+            </div>
+          </Show>
 
           {/* Datos de entrega + resumen */}
           <div class="cart-checkout">
@@ -398,7 +436,7 @@ export const CartPage: Component = () => {
                   size="lg"
                   fullWidth
                   isLoading={cartStore.isSubmitting()}
-                  disabled={!isCustomer() || cartStore.isEmpty()}
+                  disabled={!isCustomer() || cartStore.isEmpty() || cartStore.blockingItems().length > 0}
                   onClick={handleCheckout}
                   icon={<ShoppingCart size={18} />}
                 >
@@ -422,7 +460,7 @@ export const CartPage: Component = () => {
               <Button
                 variant="primary"
                 isLoading={cartStore.isSubmitting()}
-                disabled={!isCustomer() || cartStore.isEmpty()}
+                disabled={!isCustomer() || cartStore.isEmpty() || cartStore.blockingItems().length > 0}
                 onClick={handleCheckout}
                 icon={<ShoppingCart size={18} />}
               >

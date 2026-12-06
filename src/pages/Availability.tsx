@@ -1,5 +1,6 @@
 // Disponibilidad de productos (1.7 / 1.11): Cocina y Admin marcan "Agotado" sin tocar el stock.
-import { Component, For, Show, createMemo, createSignal, onMount } from 'solid-js';
+import { Component, For, Show, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
+import { realtimeStore } from '@state/realtime.store';
 import { Search } from 'lucide-solid';
 import { MainLayout } from '@components/layout/MainLayout';
 import { Input } from '@components/ui/Input';
@@ -45,6 +46,18 @@ export const Availability: Component = () => {
     }
   };
   onMount(() => void load());
+
+  // Tiempo real: sincroniza dos sesiones de Cocina/Admin viendo esta pantalla a la vez.
+  onCleanup(
+    realtimeStore.on('product:availability', ({ data }) =>
+      setProducts((list) =>
+        list.map((p) =>
+          p.id === data.productId ? { ...p, isAvailable: data.isAvailable, stock: data.stock } : p,
+        ),
+      ),
+    ),
+  );
+  onCleanup(realtimeStore.onReconnect(() => void load()));
 
   const soldOutCount = createMemo(() => products().filter((p) => p.isAvailable === false).length);
 

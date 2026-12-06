@@ -15,7 +15,6 @@ export const ordersStore = createRoot(() => {
   const [loading, setLoading] = createSignal(false);
   const [loadedOnce, setLoadedOnce] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
-  let pollTimer: number | undefined;
   let generation = 0; // invalida respuestas que llegan después de un clear()
 
   const orders = createMemo(() => [...state.list].sort(byCreatedAtDesc));
@@ -65,23 +64,8 @@ export const ordersStore = createRoot(() => {
     setState('list', (list) => [...list, order]);
   };
 
-  // Temporal hasta D3 (tiempo real): Denis elimina startPolling/stopPolling.
-  const startPolling = (ms = 15000): void => {
-    if (pollTimer !== undefined) return;
-    // reload() lee el token en cada tick a propósito; no necesita un scope reactivo.
-    // eslint-disable-next-line solid/reactivity
-    pollTimer = window.setInterval(() => void reload(), ms);
-  };
-
-  const stopPolling = (): void => {
-    if (pollTimer === undefined) return;
-    window.clearInterval(pollTimer);
-    pollTimer = undefined;
-  };
-
   const clear = (): void => {
     generation += 1;
-    stopPolling();
     setState('list', []);
     setLoading(false);
     setLoadedOnce(false);
@@ -98,5 +82,5 @@ export const ordersStore = createRoot(() => {
     clear();
   });
 
-  return { orders, loading, error, reload, applyOrder, startPolling, stopPolling, clear };
+  return { orders, loading, error, reload, applyOrder, clear };
 });

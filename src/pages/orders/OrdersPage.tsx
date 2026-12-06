@@ -1,4 +1,4 @@
-import { Component, Match, Show, Switch, onCleanup, onMount } from 'solid-js';
+import { Component, Match, Show, Switch, onMount } from 'solid-js';
 import { RefreshCw } from 'lucide-solid';
 import { MainLayout } from '@components/layout/MainLayout';
 import { Button } from '@components/ui/Button';
@@ -17,11 +17,7 @@ export const OrdersPage: Component = () => {
   const role = () => authStore.userRole();
   const title = () => (role() ? ordersNav.label(role()!) : 'Pedidos');
 
-  onMount(() => {
-    void ordersStore.reload();
-    ordersStore.startPolling();
-  });
-  onCleanup(() => ordersStore.stopPolling());
+  onMount(() => void ordersStore.reload());
 
   return (
     <MainLayout>

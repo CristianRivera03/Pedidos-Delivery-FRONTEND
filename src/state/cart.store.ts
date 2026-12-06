@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createRoot, createSignal, on, untrack } from 'solid-js';
 import { createStore, produce, reconcile } from 'solid-js/store';
-import { Product } from '@core/entities/product.entity';
+import { isSoldOut, Product } from '@core/entities/product.entity';
 import { CartItem, CartTotals, IVA_RATE, round2 } from '@core/entities/cart.entity';
 import { CheckoutDTO, Order, PaymentMethod } from '@core/entities/order.entity';
 import { ApiError } from '@core/errors/ApiError';
@@ -71,14 +71,20 @@ const cartStore = createRoot(() => {
 
   const isEmpty = createMemo(() => items.length === 0);
 
+  /** Ítems no disponibles o con cantidad por encima del stock real (contrato §12.5). */
+  const blockingItems = createMemo(() =>
+    items.filter((i) => i.isAvailable === false || i.quantity > i.stock || i.stock <= 0),
+  );
+
   // ---------- Acciones ----------
   const getQuantity = (productId: string): number =>
     items.find((i) => i.productId === productId)?.quantity ?? 0;
 
-  /** Agrega 1 unidad (o `qty`). Devuelve false si se supera el stock. */
+  /** Agrega 1 unidad (o `qty`). Devuelve false si está agotado o se supera el stock. */
   const addItem = (product: Product, qty = 1): boolean => {
+    if (isSoldOut(product)) return false;
     const current = getQuantity(product.id);
-    if (product.stock <= 0 || current + qty > product.stock) return false;
+    if (current + qty > product.stock) return false;
 
     if (current > 0) {
       setItems(
@@ -134,29 +140,43 @@ const cartStore = createRoot(() => {
 
   /**
    * Vuelve a consultar el stock real de cada producto del carrito y ajusta las cantidades.
-   * Se usa cuando el backend responde 409 (otro cliente compró primero).
+   * Se usa cuando el backend responde 409 (otro cliente compró primero) o al reconectar (D4).
    */
   const refreshStock = async (): Promise<void> => {
     const current = items.map((i) => ({ ...i }));
     for (const item of current) {
       try {
         const product = await productService.getProductById(item.productId);
-        if (!product.isActive || product.stock <= 0) {
-          removeItem(item.productId);
+        if (!product.isActive) {
+          removeItem(item.productId); // Inactivo: sigue saliendo del carrito, como antes
           continue;
         }
+        // Agotado (manual o por stock 0): se MARCA, no se borra, para que Cart.tsx lo bloquee (D4)
         setItems(
           (i) => i.productId === item.productId,
           produce((i) => {
             i.stock = product.stock;
             i.unitPrice = Number(product.price);
-            i.quantity = Math.min(i.quantity, product.stock);
+            i.isAvailable = isSoldOut(product) ? false : undefined;
           }),
         );
       } catch {
-        removeItem(item.productId); // El producto ya no existe
+        removeItem(item.productId); // El producto ya no existe (404)
       }
     }
+    persist();
+  };
+
+  /** `product:availability` en vivo: actualiza el ítem si está en el carrito (contrato §12.5). */
+  const applyProductUpdate = (u: { productId: string; isAvailable: boolean; stock: number }): void => {
+    if (!items.some((i) => i.productId === u.productId)) return;
+    setItems(
+      (i) => i.productId === u.productId,
+      produce((i) => {
+        i.isAvailable = u.isAvailable ? undefined : false;
+        i.stock = u.stock;
+      }),
+    );
     persist();
   };
 
@@ -225,6 +245,7 @@ const cartStore = createRoot(() => {
     items,
     totals,
     isEmpty,
+    blockingItems,
     isSubmitting,
     checkoutError,
     lastOrder,
@@ -241,6 +262,7 @@ const cartStore = createRoot(() => {
     clear,
     checkout,
     refreshStock,
+    applyProductUpdate,
     clearCheckoutError: () => setCheckoutError(null),
     clearLastOrder: () => setLastOrder(null),
   };
