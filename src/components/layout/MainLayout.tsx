@@ -1,5 +1,6 @@
 import { Component, JSX } from 'solid-js';
 import { Navbar } from './Navbar';
+import { ToastHost } from '@components/ui/ToastHost';
 
 export interface MainLayoutProps {
   children: JSX.Element;
@@ -14,7 +15,7 @@ export const MainLayout: Component<MainLayoutProps> = (props) => {
       <footer class="app-footer">
         App Delivery System &copy; {new Date().getFullYear()} — Plataforma de Gestión de Pedidos
       </footer>
-      {/* D3: <ToastHost /> */}
+      <ToastHost />
     </div>
   );
 };
