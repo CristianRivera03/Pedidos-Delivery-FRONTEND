@@ -152,7 +152,6 @@ export const Catalog: Component = () => {
           <div>
             <div class="catalog-title-row">
               <h1 class="page-header__title">Catálogo de Productos</h1>
-              <span class="catalog-tag">RF-03 & RF-09</span>
             </div>
             <p class="catalog-subtitle">Explora y filtra nuestro menú en tiempo real con stock actualizado.</p>
             <Show when={!canBuy()}>

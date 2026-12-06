@@ -225,18 +225,6 @@ export const ProductsAdminPage: Component = () => {
               <h1 style={{ 'font-size': '28px', 'font-weight': '800', color: 'var(--app-white)', margin: '0' }}>
                 Gestión de Productos
               </h1>
-              <span
-                style={{
-                  'background-color': 'var(--app-green-light)',
-                  color: 'var(--app-green)',
-                  padding: '4px 10px',
-                  'border-radius': 'var(--radius-pill)',
-                  'font-size': '12px',
-                  'font-weight': '700',
-                }}
-              >
-                RF-09 CRUD
-              </span>
             </div>
             <p style={{ color: 'var(--text-secondary)', 'font-size': '14px', 'margin-top': '4px' }}>
               Administración completa del catálogo, precios (precio &gt; 0) y control de stock (stock &gt;= 0).

@@ -103,7 +103,6 @@ export const CartPage: Component = () => {
           <div>
             <div class="cart-title-row">
               <h1 class="page-header__title">Carrito de Compras</h1>
-              <span class="cart-tag">RF-04 & RF-05</span>
             </div>
             <p class="cart-subtitle">Revisa tus productos, el IVA (13%) y confirma tu pedido.</p>
           </div>
