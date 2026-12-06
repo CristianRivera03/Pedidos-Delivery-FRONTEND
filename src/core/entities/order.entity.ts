@@ -1,7 +1,22 @@
-// RF-05: Entidades de Orden (reflejan el OrderDto del backend)
+// Entidades de pedido: espejo del OrderDto del backend (contrato §2.1 y §6.1).
 
-export type OrderStatus = 'CREADO' | 'PAGADO' | 'EN_PREPARACION' | 'EN_CAMINO' | 'ENTREGADO' | 'CANCELADO';
+export type OrderStatus =
+  | 'CREADO' // transitorio: solo durante un checkout con tarjeta
+  | 'CONFIRMADO' // pago contra entrega; entra a la bolsa de repartidores
+  | 'EN_PREPARACION'
+  | 'LISTO'
+  | 'EN_CAMINO'
+  | 'ENTREGADO'
+  | 'CANCELADO';
+
 export type PaymentMethod = 'CARD' | 'CASH';
+
+/** Cliente o repartidor del pedido. */
+export interface OrderParty {
+  id: string;
+  name: string;
+  phone: string;
+}
 
 export interface OrderItem {
   id: string;
@@ -15,14 +30,20 @@ export interface OrderItem {
 export interface Order {
   id: string;
   userId: string;
+  customer: OrderParty | null;
+  deliveryUserId: string | null;
+  deliveryUser: OrderParty | null;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   deliveryAddress: string;
+  deliveryReferences: string | null;
   items: OrderItem[];
   subtotal: number;
   taxAmount: number;
   total: number;
   cashCollectedAt: string | null;
+  deliveredAt: string | null;
+  deliveryAcceptedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -31,5 +52,6 @@ export interface Order {
 export interface CheckoutDTO {
   paymentMethod: PaymentMethod;
   deliveryAddress: string;
+  deliveryReferences: string;
   items: { productId: string; quantity: number }[];
 }

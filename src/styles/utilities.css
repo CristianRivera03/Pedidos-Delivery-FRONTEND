@@ -1,0 +1,44 @@
+/* Single-purpose helpers. Declared last so they win over component rules of equal specificity. */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * Hidden under 640px. From 640px the element goes back to its browser-default display
+ * (block for div, inline for span, table-cell for td...). An element that needs flex or grid
+ * should be wrapped in a plain element carrying this class.
+ */
+.hide-mobile {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .hide-mobile {
+    display: revert;
+  }
+
+  /* Visible only under 640px. */
+  .only-mobile {
+    display: none;
+  }
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

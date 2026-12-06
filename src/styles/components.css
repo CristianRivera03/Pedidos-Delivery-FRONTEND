@@ -1,0 +1,518 @@
+/* Reusable components. Mobile-first: base = < 640px, then min-width 640px / 1024px. */
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-3) var(--space-6);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition-fast);
+}
+
+.btn--sm {
+  padding: var(--space-2) var(--space-4);
+  font-size: 13px;
+}
+
+.btn--lg {
+  padding: var(--space-4) var(--space-7);
+  font-size: 16px;
+}
+
+.btn--primary {
+  background-color: var(--app-green);
+  color: var(--app-black);
+  box-shadow: var(--shadow-green);
+}
+
+.btn--secondary {
+  background-color: var(--app-white);
+  color: var(--app-black);
+}
+
+.btn--outline {
+  background-color: transparent;
+  color: var(--app-white);
+  border: 1px solid var(--border-color);
+}
+
+.btn--danger {
+  background-color: var(--app-danger);
+  color: var(--app-white);
+}
+
+.btn--ghost {
+  background-color: transparent;
+  color: var(--app-gray-300);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background-color: var(--app-green-hover);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background-color: var(--app-gray-200);
+}
+
+.btn--outline:hover:not(:disabled) {
+  background-color: var(--bg-card-hover);
+}
+
+.btn--danger:hover:not(:disabled) {
+  filter: brightness(0.9);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  color: var(--app-white);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Loading keeps full opacity (it was never dimmed before) but still blocks clicks. */
+.btn[aria-busy='true']:disabled {
+  opacity: 1;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+/* Explicit touch target. The desktop block at the end of this file re-declares it after its reset. */
+.btn--touch {
+  min-height: var(--touch-target);
+}
+
+/* ---------- Spinner ---------- */
+.spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-color);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .spinner {
+    border-color: color-mix(in srgb, currentColor 25%, transparent);
+    border-top-color: currentColor;
+  }
+}
+
+/* ---------- Form fields ----------
+ * Grid so the icon can overlay the control without a wrapper:
+ *   row 1 label, row 2 control (+ icon in the same cell), row 3 error / help.
+ * DOM order must be: label, icon (optional), control, error / help.
+ */
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+
+.field__label {
+  grid-row: 1;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-gray-300);
+  letter-spacing: 0.3px;
+}
+
+.field__icon,
+.field__control {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+.field__icon {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  align-self: center;
+  justify-self: start;
+  margin-left: 14px;
+  color: var(--app-gray-500);
+  pointer-events: none;
+}
+
+.field__control {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-3) 14px;
+  background-color: var(--app-dark-300);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  /* 16px stops iOS Safari from zooming the page when a field is focused. */
+  font-size: 16px;
+  font-family: var(--font-family);
+  transition: var(--transition-fast);
+}
+
+.field__icon + .field__control {
+  padding-left: 42px;
+}
+
+.field__control[aria-invalid='true'] {
+  border-color: var(--app-danger);
+}
+
+.field__control:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.field__error,
+.field__help {
+  grid-row: 3;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.field__error {
+  color: var(--app-danger);
+}
+
+.field__help {
+  color: var(--text-muted);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.form-grid > .field--full {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Surfaces ---------- */
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+
+.card--interactive {
+  transition: var(--transition-smooth);
+}
+
+.card--interactive:hover {
+  background-color: var(--bg-card-hover);
+  box-shadow: var(--shadow-md);
+}
+
+/* Badges. --badge-color drives text, border and tint; neutral overrides the tint only. */
+.badge {
+  --badge-color: var(--app-gray-300);
+  --badge-tint: var(--badge-color);
+  --badge-tint-alpha: 15%;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--badge-color);
+  background-color: var(--app-dark-300);
+  border: 1px solid var(--border-color);
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .badge {
+    background-color: color-mix(in srgb, var(--badge-tint) var(--badge-tint-alpha), transparent);
+    border-color: color-mix(in srgb, var(--badge-color) 20%, transparent);
+  }
+}
+
+.badge--success,
+.badge--role-restaurant {
+  --badge-color: var(--app-green);
+}
+
+.badge--warning,
+.badge--role-admin {
+  --badge-color: var(--app-warning);
+}
+
+.badge--info,
+.badge--role-delivery {
+  --badge-color: var(--app-info);
+}
+
+.badge--danger {
+  --badge-color: var(--app-danger);
+}
+
+.badge--neutral,
+.badge--role-customer {
+  --badge-color: var(--app-gray-300);
+  --badge-tint: var(--app-white);
+  --badge-tint-alpha: 10%;
+}
+
+/* ---------- Tables ---------- */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.data-table thead tr {
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--app-dark-200);
+}
+
+.data-table th {
+  padding: 14px var(--space-5);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.data-table td {
+  padding: 14px var(--space-5);
+}
+
+.data-table tbody tr {
+  border-bottom: 1px solid var(--border-color);
+  transition: var(--transition-fast);
+}
+
+/* Stacked variant: under 640px every row becomes a card; td[data-label] supplies the caption. */
+.data-table--stack,
+.data-table--stack tbody {
+  display: block;
+}
+
+.data-table--stack thead {
+  display: none;
+}
+
+.data-table--stack tr {
+  display: block;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.data-table--stack td {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.data-table--stack td::before {
+  content: attr(data-label);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  background-color: var(--app-black);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .modal-backdrop {
+    background-color: color-mix(in srgb, var(--app-black) 80%, transparent);
+  }
+}
+
+/* Full screen under 640px. */
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-card);
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal__body {
+  flex: 1;
+  padding: var(--space-6);
+  overflow-y: auto;
+}
+
+.modal__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--border-color);
+}
+
+.modal__footer > .btn {
+  width: 100%;
+}
+
+/* ---------- Alerts and states ---------- */
+.alert {
+  --alert-color: var(--app-info);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--space-3) var(--space-4);
+  font-size: 13px;
+  color: var(--text-primary);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .alert {
+    color: color-mix(in srgb, var(--alert-color) 70%, var(--app-white));
+    background-color: color-mix(in srgb, var(--alert-color) 12%, transparent);
+    border-color: color-mix(in srgb, var(--alert-color) 30%, transparent);
+  }
+}
+
+.alert--error {
+  --alert-color: var(--app-danger);
+}
+
+.alert--success {
+  --alert-color: var(--app-green);
+}
+
+.alert--warning {
+  --alert-color: var(--app-warning);
+}
+
+.alert--info {
+  --alert-color: var(--app-info);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* ---------- Tablet (>= 640px) ---------- */
+@media (min-width: 640px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Stacked table goes back to a regular table. */
+  .data-table--stack {
+    display: table;
+  }
+
+  .data-table--stack tbody {
+    display: table-row-group;
+  }
+
+  .data-table--stack thead {
+    display: table-header-group;
+  }
+
+  .data-table--stack tr {
+    display: table-row;
+    margin-bottom: 0;
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 0;
+  }
+
+  .data-table--stack td {
+    display: table-cell;
+    padding: 14px var(--space-5);
+  }
+
+  .data-table--stack td::before {
+    content: none;
+  }
+
+  .modal-backdrop {
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-5);
+  }
+
+  .modal {
+    max-width: 560px;
+    height: auto;
+    max-height: 90vh;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+  }
+
+  .modal__footer {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .modal__footer > .btn {
+    width: auto;
+  }
+}
+
+/* ---------- Desktop (>= 1024px) ----------
+ * Mouse-first widths go back to the compact sizes the app had before M1, so existing pages
+ * look the same at 1280px. Explicit .btn--touch (declared above) still wins.
+ */
+@media (min-width: 1024px) {
+  .btn {
+    min-height: 0;
+  }
+
+  .btn--touch {
+    min-height: var(--touch-target);
+  }
+
+  .field__control {
+    min-height: 0;
+    font-size: 14px;
+  }
+}

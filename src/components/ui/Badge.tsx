@@ -1,5 +1,6 @@
 import { Component, JSX, splitProps } from 'solid-js';
 import { UserRole } from '@core/entities/user.entity';
+import { ROLE_LABELS } from '@config/access';
 
 export interface BadgeProps {
   role?: UserRole;
@@ -14,14 +15,14 @@ export const Badge: Component<BadgeProps> = (props) => {
     if (local.role) {
       switch (local.role) {
         case 'ADMIN':
-          return { bg: 'rgba(255, 183, 3, 0.15)', color: '#FFB703', label: 'ADMINISTRADOR' };
+          return { bg: 'rgba(255, 183, 3, 0.15)', color: '#FFB703', label: ROLE_LABELS.ADMIN.toUpperCase() };
         case 'DELIVERY':
-          return { bg: 'rgba(39, 110, 241, 0.15)', color: '#276EF1', label: 'REPARTIDOR' };
+          return { bg: 'rgba(39, 110, 241, 0.15)', color: '#276EF1', label: ROLE_LABELS.DELIVERY.toUpperCase() };
         case 'RESTAURANT':
-          return { bg: 'rgba(6, 193, 103, 0.15)', color: '#06C167', label: 'RESTAURANTE' };
+          return { bg: 'rgba(6, 193, 103, 0.15)', color: '#06C167', label: ROLE_LABELS.RESTAURANT.toUpperCase() };
         case 'CUSTOMER':
         default:
-          return { bg: 'rgba(255, 255, 255, 0.1)', color: '#D1D1D1', label: 'CLIENTE' };
+          return { bg: 'rgba(255, 255, 255, 0.1)', color: '#D1D1D1', label: ROLE_LABELS.CUSTOMER.toUpperCase() };
       }
     }
 

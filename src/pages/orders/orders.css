@@ -1,0 +1,706 @@
+/* Pedidos (J2). Mobile-first: base < 640px, luego min-width 640px y 1024px (contrato §12.7). */
+
+.orders-view {
+  min-width: 0;
+}
+
+.orders-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.orders-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* ---------- Tarjeta ---------- */
+.orders-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.orders-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.orders-card__id {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.orders-card__id strong {
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+
+.orders-card__customer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  font-size: 15px;
+}
+
+.orders-card__address,
+.orders-card__summary {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.orders-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.orders-card__hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.orders-card__toggle {
+  min-height: var(--touch-target);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--app-green);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.orders-card__toggle:focus-visible {
+  outline: 2px solid var(--app-green);
+  outline-offset: 2px;
+}
+
+.orders-card__detail {
+  --stack-gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-color);
+}
+
+.orders-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--app-green);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.orders-btn-danger {
+  color: var(--app-danger);
+}
+
+.orders-courier {
+  font-size: 14px;
+}
+
+.orders-courier--waiting {
+  color: var(--app-warning);
+}
+
+/* ---------- Estado ---------- */
+.orders-pill--cancelado {
+  --badge-color: var(--status-cancelado);
+}
+.orders-pill--creado {
+  --badge-color: var(--app-gray-300);
+}
+.orders-pill--confirmado {
+  --badge-color: var(--status-confirmado);
+}
+.orders-pill--preparacion {
+  --badge-color: var(--status-preparacion);
+}
+.orders-pill--listo {
+  --badge-color: var(--status-listo);
+}
+.orders-pill--camino {
+  --badge-color: var(--status-camino);
+}
+.orders-pill--entregado {
+  --badge-color: var(--status-entregado);
+}
+
+/* Línea de tiempo: 5 pasos en una fila, también a 360px. */
+.orders-timeline {
+  display: grid;
+  overflow-wrap: normal;
+  column-gap: 2px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+}
+
+.orders-timeline--cancelled {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--status-cancelado);
+}
+
+.orders-timeline__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Conector hacia el paso anterior. */
+.orders-timeline__step + .orders-timeline__step::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background-color: var(--border-color);
+}
+
+.orders-timeline__dot {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  background-color: var(--bg-card);
+}
+
+.orders-timeline__step--done,
+.orders-timeline__step--current {
+  color: var(--text-primary);
+}
+
+.orders-timeline__step--done .orders-timeline__dot,
+.orders-timeline__step--current .orders-timeline__dot {
+  border-color: var(--app-green);
+  background-color: var(--app-green);
+}
+
+.orders-timeline__step--done + .orders-timeline__step::before,
+.orders-timeline__step--done + .orders-timeline__step--current::before {
+  background-color: var(--app-green);
+}
+
+.orders-timeline__step--current .orders-timeline__label {
+  font-weight: 700;
+}
+
+/* ---------- Productos, totales y datos ---------- */
+.orders-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  font-size: 14px;
+}
+
+.orders-items__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+}
+
+.orders-items__qty {
+  font-weight: 700;
+  color: var(--app-green);
+}
+
+.orders-items__price {
+  color: var(--text-secondary);
+}
+
+.orders-totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 14px;
+}
+
+.orders-totals > div,
+.orders-facts > div {
+  min-width: 0;
+}
+
+.orders-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+}
+
+.orders-totals > .orders-totals__total {
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--border-color);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.orders-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  font-size: 14px;
+}
+
+.orders-facts dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.orders-facts__wide {
+  grid-column: 1 / -1;
+}
+
+.orders-facts__strong {
+  font-weight: 700;
+}
+
+.orders-facts__note {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- Reasignar (respaldo) ---------- */
+.orders-reassign {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.orders-reassign__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ---------- Pestañas (Admin) ---------- */
+.orders-tabs {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.orders-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.orders-tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.orders-tab[aria-selected='true'] {
+  border-color: var(--app-green);
+  background-color: var(--app-green-light);
+  color: var(--app-white);
+}
+
+.orders-tab:focus-visible {
+  outline: 2px solid var(--app-green);
+  outline-offset: 2px;
+}
+
+.orders-tab__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--app-dark-400);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--app-white);
+}
+
+.orders-alert {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+/* ---------- Tablero ---------- */
+.orders-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.orders-column,
+.orders-column__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.orders-column__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.orders-column__empty {
+  font-size: 14px;
+}
+
+.confirm-dialog__title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 640px) {
+  .orders-grid,
+  .orders-board:not(.orders-board--columns) .orders-column__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .orders-card {
+    padding: var(--space-5);
+  }
+
+  .orders-card__actions,
+  .orders-reassign__row {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .orders-card__actions > .btn,
+  .orders-reassign__row > .btn {
+    flex: 1 1 auto;
+  }
+
+  .orders-reassign__row > .field__control {
+    flex: 1 1 200px;
+    width: auto;
+  }
+}
+
+/* ---------- Escritorio ---------- */
+@media (min-width: 1024px) {
+  .orders-grid,
+  .orders-board:not(.orders-board--columns) .orders-column__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Kanban: 4 columnas, cada una con su propio scroll vertical. */
+  .orders-board--columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .orders-board--columns .orders-column {
+    padding: var(--space-3);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--app-dark-100);
+  }
+
+  .orders-board--columns .orders-column__list {
+    max-height: calc(100dvh - 260px);
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  /* Las columnas son angostas: acciones y reasignación en columna. */
+  .orders-board--columns .orders-card {
+    padding: var(--space-4);
+  }
+
+  .orders-board--columns .orders-card__actions,
+  .orders-board--columns .orders-reassign__row {
+    flex-direction: column;
+  }
+
+  .orders-board--columns .orders-reassign__row > .field__control {
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* =========================================================
+ * Cocina (J3, prefijo .kitchen-*)
+ * ========================================================= */
+.kitchen-board,
+.kitchen-column,
+.kitchen-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.kitchen-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+}
+
+.kitchen-ticket__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 15px;
+}
+
+.kitchen-ticket__age {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.kitchen-ticket__age--late {
+  font-weight: 700;
+  color: var(--app-warning);
+}
+
+/* Lo más grande de la tarjeta: qué y cuánto cocinar. */
+.kitchen-ticket__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.kitchen-ticket__items li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.kitchen-ticket__qty {
+  min-width: 2.2em;
+  font-weight: 800;
+  color: var(--app-green);
+}
+
+.kitchen-ticket__customer {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.kitchen-ticket__action {
+  min-height: 48px;
+}
+
+/* =========================================================
+ * Repartidor (J3, prefijo .delivery-*)
+ * ========================================================= */
+.delivery-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.delivery-card__address {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+  font-size: 15px;
+}
+
+.delivery-card__address > svg {
+  margin-top: 3px;
+  color: var(--app-green);
+}
+
+.delivery-card__amount {
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.delivery-card__section {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--app-green);
+}
+
+/* Monto a cobrar: lo primero que se ve al llegar. */
+.delivery-card__charge {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--app-green-light);
+  font-size: 14px;
+}
+
+.delivery-card__charge strong {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--app-green);
+}
+
+.delivery-card__customer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+}
+
+.delivery-card__contact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.delivery-card__contact > .btn {
+  gap: 6px;
+  padding-inline: var(--space-2);
+}
+
+/* En celular la acción principal queda pegada abajo mientras se recorre la tarjeta. */
+.delivery-card__primary {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--border-color);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background-color: var(--bg-card);
+}
+
+.delivery-card__waiting {
+  min-height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-warning);
+}
+
+.delivery-done {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.delivery-done__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 14px;
+}
+
+@media (min-width: 640px) {
+  .kitchen-board:not(.kitchen-board--columns) .kitchen-list,
+  .delivery-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .delivery-card__primary {
+    margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+    padding: var(--space-3) var(--space-5) var(--space-5);
+  }
+
+  .delivery-card--mine {
+    max-width: 560px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .delivery-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Tablero de cocina: tres columnas con scroll propio; "Listos" más tenue a la derecha. */
+  .kitchen-board--columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-4);
+  }
+
+  .kitchen-board--columns .kitchen-column {
+    padding: var(--space-3);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--app-dark-100);
+  }
+
+  .kitchen-board--columns .kitchen-list {
+    max-height: calc(100dvh - 240px);
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .kitchen-column--ready {
+    opacity: 0.7;
+  }
+
+  .kitchen-column--ready:hover,
+  .kitchen-column--ready:focus-within {
+    opacity: 1;
+  }
+
+  .delivery-card__primary {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border-top: none;
+    background: none;
+  }
+}

@@ -1,274 +1,184 @@
-import { Component, Show } from 'solid-js';
-import { A, useNavigate } from '@solidjs/router';
+import { Component, For, Show, createEffect, createSignal, on, onCleanup } from 'solid-js';
+import { A, useLocation, useNavigate } from '@solidjs/router';
 import { authStore } from '@state/auth.store';
 import { Badge } from '@components/ui/Badge';
 import { Button } from '@components/ui/Button';
 import { cartStore } from '@state/cart.store';
-import { LogOut, User as UserIcon, ShoppingBag, ShoppingCart, Users, LayoutDashboard, Tag, Package } from 'lucide-solid';
+import { LogOut, Menu, ShoppingCart, User as UserIcon } from 'lucide-solid';
+import { NAV_ITEMS, canAccess, type NavItem } from '@config/access';
+import './Navbar.css';
 
 export const Navbar: Component = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [isOpen, setIsOpen] = createSignal(false);
+  let drawerRef: HTMLDivElement | undefined;
 
   const handleLogout = () => {
     authStore.logout();
     navigate('/login');
   };
 
-  const isManagementRole = () => {
-    const role = authStore.userRole();
-    return role === 'ADMIN' || role === 'RESTAURANT';
+  // Enlaces visibles para el rol actual (contrato §12.1)
+  const visibleItems = () => NAV_ITEMS.filter((item) => canAccess(authStore.userRole(), item.route));
+
+  // Mientras el cajón está abierto: bloquea el scroll del body, escucha Escape y lleva el foco al primer enlace.
+  createEffect(() => {
+    if (!isOpen()) return;
+    document.body.classList.add('navbar-scroll-lock');
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    drawerRef?.querySelector<HTMLElement>('a[href]')?.focus();
+    onCleanup(() => {
+      document.body.classList.remove('navbar-scroll-lock');
+      document.removeEventListener('keydown', onKeyDown);
+    });
+  });
+
+  // Se cierra al navegar
+  createEffect(
+    on(
+      () => location.pathname,
+      () => setIsOpen(false),
+      { defer: true },
+    ),
+  );
+
+  const renderLink = (item: NavItem, inDrawer: boolean) => {
+    const Icon = item.icon;
+    return (
+      <A
+        href={item.route}
+        end={item.route === '/dashboard'}
+        class={inDrawer ? 'navbar-link navbar-drawer__link' : 'navbar-link'}
+        activeClass="navbar__link--active"
+      >
+        <Icon size={inDrawer ? 20 : 16} />
+        <span>{item.label(authStore.userRole()!)}</span>
+        <Show when={item.route === '/cart' && cartStore.totals().itemsCount > 0}>
+          <span class="navbar-count">{cartStore.totals().itemsCount}</span>
+        </Show>
+      </A>
+    );
   };
 
   return (
-    <header
-      style={{
-        'background-color': 'var(--app-black)',
-        'border-bottom': '1px solid var(--border-color)',
-        position: 'sticky',
-        top: '0',
-        'z-index': '100',
-        padding: '0 24px',
-        height: '64px',
-        display: 'flex',
-        'align-items': 'center',
-        'justify-content': 'space-between',
-      }}
-    >
-      {/* Brand Logo */}
-      <div style={{ display: 'flex', 'align-items': 'center', gap: '24px' }}>
-        <A
-          href="/dashboard"
-          style={{
-            'text-decoration': 'none',
-            display: 'flex',
-            'align-items': 'center',
-            gap: '8px',
-          }}
-        >
-          <div
-            style={{
-              width: '32px',
-              height: '32px',
-              'background-color': 'var(--app-green)',
-              'border-radius': 'var(--radius-sm)',
-              display: 'flex',
-              'align-items': 'center',
-              'justify-content': 'center',
-              color: '#000',
-              'font-weight': '900',
-              'font-size': '18px',
-            }}
-          >
-            D
-          </div>
-          <span style={{ 'font-size': '20px', 'font-weight': '800', color: '#fff', 'letter-spacing': '-0.5px' }}>
-            App <span style={{ color: 'var(--app-green)' }}>Delivery</span>
-          </span>
-        </A>
-
-        {/* Navigation Links */}
-        <Show when={authStore.isAuthenticated()}>
-          <nav style={{ display: 'flex', gap: '4px' }}>
-            <A
-              href="/dashboard"
-              style={{
-                display: 'flex',
-                'align-items': 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                color: 'var(--text-secondary)',
-                'text-decoration': 'none',
-                'font-size': '14px',
-                'font-weight': '500',
-                'border-radius': 'var(--radius-pill)',
-                transition: 'var(--transition-fast)',
-              }}
-              activeClass="navbar-link-active"
-            >
-              <LayoutDashboard size={16} />
-              <span>Dashboard</span>
-            </A>
-
-            <A
-              href="/catalog"
-              style={{
-                display: 'flex',
-                'align-items': 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                color: 'var(--text-secondary)',
-                'text-decoration': 'none',
-                'font-size': '14px',
-                'font-weight': '500',
-                'border-radius': 'var(--radius-pill)',
-                transition: 'var(--transition-fast)',
-              }}
-              activeClass="navbar-link-active"
-            >
-              <ShoppingBag size={16} />
-              <span>Catálogo</span>
-            </A>
-
-            <A
-              href="/cart"
-              style={{
-                display: 'flex',
-                'align-items': 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                color: 'var(--text-secondary)',
-                'text-decoration': 'none',
-                'font-size': '14px',
-                'font-weight': '500',
-                'border-radius': 'var(--radius-pill)',
-                transition: 'var(--transition-fast)',
-              }}
-              activeClass="navbar-link-active"
-            >
-              <ShoppingCart size={16} />
-              <span>Carrito</span>
-              <Show when={cartStore.totals().itemsCount > 0}>
-                <span
-                  style={{
-                    'background-color': 'var(--app-green)',
-                    color: '#000',
-                    'font-size': '11px',
-                    'font-weight': '800',
-                    padding: '1px 7px',
-                    'border-radius': 'var(--radius-pill)',
-                  }}
-                >
-                  {cartStore.totals().itemsCount}
-                </span>
-              </Show>
-            </A>
-
-            <Show when={isManagementRole()}>
-              <A
-                href="/categories"
-                style={{
-                  display: 'flex',
-                  'align-items': 'center',
-                  gap: '6px',
-                  padding: '8px 14px',
-                  color: 'var(--text-secondary)',
-                  'text-decoration': 'none',
-                  'font-size': '14px',
-                  'font-weight': '500',
-                  'border-radius': 'var(--radius-pill)',
-                  transition: 'var(--transition-fast)',
-                }}
-                activeClass="navbar-link-active"
-              >
-                <Tag size={16} />
-                <span>Categorías</span>
-              </A>
-
-              <A
-                href="/products-admin"
-                style={{
-                  display: 'flex',
-                  'align-items': 'center',
-                  gap: '6px',
-                  padding: '8px 14px',
-                  color: 'var(--text-secondary)',
-                  'text-decoration': 'none',
-                  'font-size': '14px',
-                  'font-weight': '500',
-                  'border-radius': 'var(--radius-pill)',
-                  transition: 'var(--transition-fast)',
-                }}
-                activeClass="navbar-link-active"
-              >
-                <Package size={16} />
-                <span>Productos (Admin)</span>
-              </A>
-            </Show>
-
-            <Show when={authStore.userRole() === 'ADMIN'}>
-              <A
-                href="/users"
-                style={{
-                  display: 'flex',
-                  'align-items': 'center',
-                  gap: '6px',
-                  padding: '8px 14px',
-                  color: 'var(--text-secondary)',
-                  'text-decoration': 'none',
-                  'font-size': '14px',
-                  'font-weight': '500',
-                  'border-radius': 'var(--radius-pill)',
-                  transition: 'var(--transition-fast)',
-                }}
-                activeClass="navbar-link-active"
-              >
-                <Users size={16} />
-                <span>Usuarios</span>
-              </A>
-            </Show>
-          </nav>
-        </Show>
-      </div>
-
-      {/* User Actions */}
-      <Show
-        when={authStore.isAuthenticated()}
-        fallback={
-          <A href="/login" style={{ 'text-decoration': 'none' }}>
-            <Button variant="primary" size="sm">
-              Iniciar Sesión
-            </Button>
+    <>
+      <header class="navbar-bar">
+        {/* Brand Logo */}
+        <div class="navbar-start">
+          <A href="/dashboard" class="navbar-brand">
+            <div class="navbar-logo">D</div>
+            <span class="navbar-brand-text">
+              App <span class="navbar-brand-accent">Delivery</span>
+            </span>
           </A>
-        }
-      >
-        <div style={{ display: 'flex', 'align-items': 'center', gap: '16px' }}>
-          <div
-            style={{
-              display: 'flex',
-              'align-items': 'center',
-              gap: '12px',
-              padding: '6px 14px',
-              'background-color': 'var(--app-dark-200)',
-              'border-radius': 'var(--radius-pill)',
-              border: '1px solid var(--border-color)',
-            }}
-          >
-            <div
-              style={{
-                width: '28px',
-                height: '28px',
-                'border-radius': '50%',
-                'background-color': 'var(--app-dark-400)',
-                display: 'flex',
-                'align-items': 'center',
-                'justify-content': 'center',
-                color: 'var(--app-white)',
-              }}
-            >
-              <UserIcon size={14} />
-            </div>
-            <div style={{ display: 'flex', 'flex-direction': 'column' }}>
-              <span style={{ 'font-size': '13px', 'font-weight': '600', color: 'var(--app-white)' }}>
-                {authStore.user()?.name}
-              </span>
-              <span style={{ 'font-size': '11px', color: 'var(--text-muted)' }}>
-                {authStore.user()?.email}
-              </span>
-            </div>
-            <Badge role={authStore.user()?.role} />
-          </div>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            icon={<LogOut size={16} />}
-            title="Cerrar Sesión"
+          {/* Navigation Links (escritorio) */}
+          <Show when={authStore.isAuthenticated()}>
+            <nav class="navbar-nav">
+              <For each={visibleItems()}>{(item) => renderLink(item, false)}</For>
+            </nav>
+          </Show>
+        </div>
+
+        {/* User Actions */}
+        <div class="navbar-end">
+          {/* D3: <RealtimeStatusBadge /> */}
+          <Show
+            when={authStore.isAuthenticated()}
+            fallback={
+              <A href="/login" class="navbar-login">
+                <Button variant="primary" size="sm">
+                  Iniciar Sesión
+                </Button>
+              </A>
+            }
           >
-            Salir
-          </Button>
+            <Show when={canAccess(authStore.userRole(), '/cart')}>
+              <A href="/cart" class="navbar-cart" aria-label="Carrito">
+                <ShoppingCart size={22} />
+                <Show when={cartStore.totals().itemsCount > 0}>
+                  <span class="navbar-count navbar-count--floating">
+                    {cartStore.totals().itemsCount}
+                  </span>
+                </Show>
+              </A>
+            </Show>
+
+            <div class="navbar-user-zone">
+              <div class="navbar-user">
+                <div class="navbar-avatar">
+                  <UserIcon size={14} />
+                </div>
+                <div class="navbar-user-text">
+                  <span class="navbar-user-name">{authStore.user()?.name}</span>
+                  <span class="navbar-user-email">{authStore.user()?.email}</span>
+                </div>
+                <Badge role={authStore.user()?.role} />
+              </div>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+                icon={<LogOut size={16} />}
+                title="Cerrar Sesión"
+              >
+                Salir
+              </Button>
+            </div>
+
+            <button
+              type="button"
+              class="navbar-menu-btn"
+              aria-label="Abrir menú"
+              aria-expanded={isOpen() ? 'true' : 'false'}
+              aria-controls="navbar-drawer"
+              onClick={() => setIsOpen(true)}
+            >
+              <Menu size={24} />
+            </button>
+          </Show>
+        </div>
+      </header>
+
+      {/* Cajón lateral (menos de 1024 px) */}
+      <Show when={authStore.isAuthenticated()}>
+        <div
+          id="navbar-drawer"
+          ref={drawerRef}
+          class="navbar-drawer"
+          classList={{ 'navbar-drawer--open': isOpen() }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menú de navegación"
+        >
+          <div class="navbar-drawer__backdrop" onClick={() => setIsOpen(false)} />
+          <div class="navbar-drawer__panel">
+            <div class="navbar-drawer__user">
+              <span class="navbar-drawer__name">{authStore.user()?.name}</span>
+              <Badge role={authStore.user()?.role} />
+            </div>
+
+            <nav class="navbar-drawer__nav">
+              <For each={visibleItems()}>{(item) => renderLink(item, true)}</For>
+            </nav>
+
+            <Button
+              variant="outline"
+              fullWidth
+              class="btn--touch"
+              icon={<LogOut size={18} />}
+              onClick={handleLogout}
+            >
+              Salir
+            </Button>
+          </div>
         </div>
       </Show>
-    </header>
+    </>
   );
 };

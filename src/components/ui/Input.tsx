@@ -1,4 +1,4 @@
-import { Component, JSX, splitProps, Show } from 'solid-js';
+import { Component, JSX, splitProps, Show, createUniqueId } from 'solid-js';
 
 export interface InputProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -10,67 +10,49 @@ export interface InputProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
 export const Input: Component<InputProps> = (props) => {
   const [local, rest] = splitProps(props, ['label', 'error', 'icon', 'helperText', 'class', 'id']);
 
-  const inputId = () => local.id || `input-${Math.random().toString(36).substring(2, 9)}`;
+  // Generated once per instance. The old code built a new random id on every call, so the
+  // label's `for` and the input's `id` never matched. An explicit `id` prop still wins.
+  const generatedId = createUniqueId();
+  const inputId = () => local.id ?? generatedId;
+  const errorId = () => `${inputId()}-error`;
+  const helpId = () => `${inputId()}-help`;
 
+  const describedBy = () => {
+    if (local.error) return errorId();
+    if (local.helperText) return helpId();
+    return undefined;
+  };
+
+  // DOM order matters for .field: label, icon, control, error / help.
   return (
-    <div style={{ display: 'flex', 'flex-direction': 'column', gap: '6px', width: '100%' }}>
+    <div class="field">
       <Show when={local.label}>
-        <label
-          for={inputId()}
-          style={{
-            'font-size': '13px',
-            'font-weight': '600',
-            color: 'var(--app-gray-300)',
-            'letter-spacing': '0.3px',
-          }}
-        >
+        <label class="field__label" for={inputId()}>
           {local.label}
         </label>
       </Show>
 
-      <div style={{ position: 'relative', width: '100%' }}>
-        <Show when={local.icon}>
-          <div
-            style={{
-              position: 'absolute',
-              left: '14px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--app-gray-500)',
-              display: 'flex',
-              'align-items': 'center',
-            }}
-          >
-            {local.icon}
-          </div>
-        </Show>
+      <Show when={local.icon}>
+        <div class="field__icon" aria-hidden="true">
+          {local.icon}
+        </div>
+      </Show>
 
-        <input
-          id={inputId()}
-          {...rest}
-          style={{
-            width: '100%',
-            padding: local.icon ? '12px 14px 12px 42px' : '12px 14px',
-            'background-color': 'var(--app-dark-300)',
-            border: local.error ? '1px solid var(--app-danger)' : '1px solid var(--border-color)',
-            'border-radius': 'var(--radius-md)',
-            color: 'var(--text-primary)',
-            'font-size': '14px',
-            'font-family': 'var(--font-family)',
-            outline: 'none',
-            transition: 'var(--transition-fast)',
-          }}
-          class={`app-input ${local.class || ''}`}
-        />
-      </div>
+      <input
+        {...rest}
+        id={inputId()}
+        class={local.class ? `field__control ${local.class}` : 'field__control'}
+        aria-invalid={local.error ? 'true' : undefined}
+        aria-describedby={describedBy()}
+      />
 
       <Show when={local.error}>
-        <span style={{ 'font-size': '12px', color: 'var(--app-danger)', 'margin-top': '2px' }}>
+        <span id={errorId()} class="field__error">
           {local.error}
         </span>
       </Show>
       <Show when={!local.error && local.helperText}>
-        <span style={{ 'font-size': '12px', color: 'var(--text-muted)', 'margin-top': '2px' }}>
+        <span id={helpId()} class="field__help">
           {local.helperText}
         </span>
       </Show>
