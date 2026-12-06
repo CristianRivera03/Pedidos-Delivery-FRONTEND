@@ -1,6 +1,6 @@
 import { Component, createSignal, onMount, For, Show } from 'solid-js';
 import { MainLayout } from '@components/layout/MainLayout';
-import { Product, CreateProductDTO, UpdateProductDTO, PaginationMeta } from '@core/entities/product.entity';
+import { Product, CreateProductDTO, UpdateProductDTO, PaginationMeta, isSoldOut } from '@core/entities/product.entity';
 import { Category } from '@core/entities/category.entity';
 import { productService, categoryService } from '@infrastructure/services';
 import { authStore } from '@state/auth.store';
@@ -439,6 +439,21 @@ export const ProductsAdminPage: Component = () => {
                           >
                             {prod.stock} un.
                           </span>
+                          <Show when={isSoldOut(prod)}>
+                            <span
+                              style={{
+                                'margin-left': '6px',
+                                padding: '4px 10px',
+                                'border-radius': 'var(--radius-pill)',
+                                'font-size': '12px',
+                                'font-weight': '700',
+                                'background-color': 'rgba(225, 25, 0, 0.15)',
+                                color: '#E11900',
+                              }}
+                            >
+                              Agotado
+                            </span>
+                          </Show>
                         </td>
                         <td style={{ padding: '14px 20px' }}>
                           <span
