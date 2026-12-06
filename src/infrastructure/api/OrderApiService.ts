@@ -1,10 +1,6 @@
 import { IOrderService } from '@core/contracts/IOrderService';
 import { IHttpClient } from '@core/contracts/IHttpClient';
-import {
-  CheckoutDTO,
-  Order,
-  OrderStatus,
-} from '@core/entities/order.entity';
+import { CheckoutDTO, Order, OrderStatus } from '@core/entities/order.entity';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -34,35 +30,22 @@ interface ListOrdersData {
 export class OrderApiService implements IOrderService {
   constructor(private httpClient: IHttpClient) {}
 
-  async checkout(
-    dto: CheckoutDTO,
-    token: string,
-  ): Promise<Order> {
-    const response = await this.httpClient.post<ApiResponse<Order>>(
-      '/orders',
-      dto,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+  async checkout(dto: CheckoutDTO, token: string): Promise<Order> {
+    const response = await this.httpClient.post<ApiResponse<Order>>('/orders', dto, {
+      headers: {
+        Authorization: `Bearer ${token}`,
       },
-    );
+    });
 
     return response.data;
   }
 
-  async getOrderById(
-    id: string,
-    token: string,
-  ): Promise<Order> {
-    const response = await this.httpClient.get<ApiResponse<Order>>(
-      `/orders/${id}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+  async getOrderById(id: string, token: string): Promise<Order> {
+    const response = await this.httpClient.get<ApiResponse<Order>>(`/orders/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
       },
-    );
+    });
 
     return response.data;
   }
@@ -89,9 +72,7 @@ export class OrderApiService implements IOrderService {
       queryParams.limit = String(params.limit);
     }
 
-    const response = await this.httpClient.get<
-      ApiResponse<Order[] | ListOrdersData>
-    >('/orders', {
+    const response = await this.httpClient.get<ApiResponse<Order[] | ListOrdersData>>('/orders', {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -124,11 +105,7 @@ export class OrderApiService implements IOrderService {
      * }
      */
 
-    if (
-      response.data &&
-      'items' in response.data &&
-      Array.isArray(response.data.items)
-    ) {
+    if (response.data && 'items' in response.data && Array.isArray(response.data.items)) {
       return response.data.items;
     }
 
@@ -138,11 +115,7 @@ export class OrderApiService implements IOrderService {
     return [];
   }
 
-  async updateOrderStatus(
-    id: string,
-    status: OrderStatus,
-    token: string,
-  ): Promise<Order> {
+  async updateOrderStatus(id: string, status: OrderStatus, token: string): Promise<Order> {
     const response = await this.httpClient.patch<ApiResponse<Order>>(
       `/orders/${id}/status`,
       {
@@ -155,6 +128,24 @@ export class OrderApiService implements IOrderService {
       },
     );
 
+    return response.data;
+  }
+
+  async acceptOrder(id: string, token: string): Promise<Order> {
+    const response = await this.httpClient.patch<ApiResponse<Order>>(
+      `/orders/${id}/accept`,
+      undefined,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    return response.data;
+  }
+
+  async assignDelivery(id: string, deliveryUserId: string, token: string): Promise<Order> {
+    const response = await this.httpClient.patch<ApiResponse<Order>>(
+      `/orders/${id}/assign`,
+      { deliveryUserId },
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
     return response.data;
   }
 }
