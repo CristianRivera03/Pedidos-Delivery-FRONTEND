@@ -1,0 +1,143 @@
+/* Disponibilidad (J3, prefijo .availability-*). Mobile-first: base < 640px. */
+.availability-heading {
+  --stack-gap: var(--space-1);
+}
+
+.availability-alert {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.availability-group__title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.availability-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-4);
+  list-style: none;
+}
+
+.availability-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.availability-row:last-child {
+  border-bottom: none;
+}
+
+.availability-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.availability-row__name {
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.availability-row__stock {
+  font-size: 13px;
+}
+
+/* Interruptor: toda la zona (pista + texto) es tocable, 44 px de alto. */
+.availability-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--app-green);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.availability-switch:focus-visible {
+  outline: 2px solid var(--app-green);
+  outline-offset: 2px;
+}
+
+.availability-switch[aria-busy='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.availability-switch__track {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background-color: var(--app-green);
+  transition: var(--transition-fast);
+}
+
+.availability-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 21px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--app-white);
+  transition: var(--transition-fast);
+}
+
+.availability-switch[aria-checked='false'] {
+  color: var(--app-danger);
+}
+
+.availability-switch[aria-checked='false'] .availability-switch__track {
+  background-color: var(--app-dark-400);
+}
+
+.availability-switch[aria-checked='false'] .availability-switch__thumb {
+  left: 3px;
+}
+
+.availability-switch__label {
+  min-width: 5.5em;
+  text-align: left;
+}
+
+@media (min-width: 640px) {
+  .availability-list {
+    padding: 0 var(--space-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  .availability-page {
+    max-width: 880px;
+  }
+}
+
+/* El contador no se estira cuando el encabezado está en columna (celular). */
+.availability-page .page-header > .badge {
+  align-self: flex-start;
+}
+
+@media (min-width: 640px) {
+  .availability-page .page-header > .badge {
+    align-self: center;
+  }
+}

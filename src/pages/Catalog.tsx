@@ -1,6 +1,6 @@
 import { Component, createSignal, onMount, For, Show } from 'solid-js';
 import { MainLayout } from '@components/layout/MainLayout';
-import { Product, PaginationMeta } from '@core/entities/product.entity';
+import { Product, PaginationMeta, isSoldOut } from '@core/entities/product.entity';
 import { Category } from '@core/entities/category.entity';
 import { productService, categoryService } from '@infrastructure/services';
 import { A } from '@solidjs/router';
@@ -99,7 +99,7 @@ export const Catalog: Component = () => {
 
   // RF-04: agregar al carrito reactivo (respeta el stock disponible)
   const handleAddToCart = (product: Product) => {
-    if (product.stock <= 0) return;
+    if (isSoldOut(product)) return;
     const added = cartStore.addItem(product, 1);
     setNotification(
       added
@@ -249,7 +249,7 @@ export const Catalog: Component = () => {
                     {/* Stock Status Badge */}
                     <div class="catalog-card__badge">
                       <Show
-                        when={prod.stock > 0}
+                        when={!isSoldOut(prod)}
                         fallback={<span class="catalog-badge catalog-badge--soldout">Agotado</span>}
                       >
                         <span class="catalog-badge catalog-badge--stock">Stock: {prod.stock} un.</span>
@@ -275,13 +275,13 @@ export const Catalog: Component = () => {
 
                       <Show when={canBuy()}>
                         <Button
-                          variant={prod.stock > 0 ? 'primary' : 'outline'}
+                          variant={!isSoldOut(prod) ? 'primary' : 'outline'}
                           size="sm"
-                          disabled={prod.stock <= 0}
+                          disabled={isSoldOut(prod)}
                           onClick={() => handleAddToCart(prod)}
                           icon={<ShoppingCart size={15} />}
                         >
-                          {prod.stock > 0 ? 'Agregar' : 'Agotado'}
+                          {!isSoldOut(prod) ? 'Agregar' : 'Agotado'}
                         </Button>
                       </Show>
                     </div>
