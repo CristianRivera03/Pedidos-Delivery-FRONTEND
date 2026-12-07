@@ -1,4 +1,5 @@
 import { Component, createSignal, onMount, For, Show } from 'solid-js';
+import { Portal } from 'solid-js/web';
 import { MainLayout } from '@components/layout/MainLayout';
 import { Category, CreateCategoryDTO, UpdateCategoryDTO } from '@core/entities/category.entity';
 import { categoryService } from '@infrastructure/services';
@@ -246,6 +247,7 @@ export const CategoriesPage: Component = () => {
 
         {/* Modal de crear / editar (pantalla completa en móvil) */}
         <Show when={isModalOpen()}>
+          <Portal>
           <div class="modal-backdrop">
             <div class="modal animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
               <div class="modal__header">
@@ -319,10 +321,12 @@ export const CategoriesPage: Component = () => {
               </form>
             </div>
           </div>
+          </Portal>
         </Show>
 
         {/* Modal de confirmación de borrado */}
         <Show when={deletingId()}>
+          <Portal>
           <div class="modal-backdrop">
             <div class="modal categories-confirm animate-fade-in" role="alertdialog" aria-modal="true" aria-labelledby="category-delete-title">
               <div class="modal__body stack">
@@ -344,6 +348,7 @@ export const CategoriesPage: Component = () => {
               </div>
             </div>
           </div>
+          </Portal>
         </Show>
       </div>
     </MainLayout>

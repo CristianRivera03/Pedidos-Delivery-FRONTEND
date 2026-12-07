@@ -1,4 +1,5 @@
 import { Component, createSignal, For, Show } from 'solid-js';
+import { Portal } from 'solid-js/web';
 import { UserRole, CreateUserDTO } from '@core/entities/user.entity';
 import { Input } from '@components/ui/Input';
 import { Button } from '@components/ui/Button';
@@ -62,6 +63,7 @@ export const CreateUserModal: Component<CreateUserModalProps> = (props) => {
 
   return (
     <Show when={props.isOpen}>
+      <Portal>
       <div class="modal-backdrop" onClick={props.onClose}>
         <div
           class="modal animate-fade-in"
@@ -166,6 +168,7 @@ export const CreateUserModal: Component<CreateUserModalProps> = (props) => {
           </form>
         </div>
       </div>
+      </Portal>
     </Show>
   );
 };

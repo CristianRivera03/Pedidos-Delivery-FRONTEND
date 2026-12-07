@@ -1,4 +1,5 @@
 import { Component, createSignal, onMount, For, Show } from 'solid-js';
+import { Portal } from 'solid-js/web';
 import { MainLayout } from '@components/layout/MainLayout';
 import { Product, CreateProductDTO, UpdateProductDTO, PaginationMeta, isSoldOut } from '@core/entities/product.entity';
 import { Category } from '@core/entities/category.entity';
@@ -416,6 +417,7 @@ export const ProductsAdminPage: Component = () => {
 
         {/* Modal de crear / editar (pantalla completa en móvil) */}
         <Show when={isModalOpen()}>
+          <Portal>
           <div class="modal-backdrop">
             <div class="modal animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
               <div class="modal__header">
@@ -550,10 +552,12 @@ export const ProductsAdminPage: Component = () => {
               </form>
             </div>
           </div>
+          </Portal>
         </Show>
 
         {/* Modal de confirmación de borrado */}
         <Show when={deletingId()}>
+          <Portal>
           <div class="modal-backdrop">
             <div class="modal products-confirm animate-fade-in" role="alertdialog" aria-modal="true" aria-labelledby="product-delete-title">
               <div class="modal__body stack">
@@ -575,6 +579,7 @@ export const ProductsAdminPage: Component = () => {
               </div>
             </div>
           </div>
+          </Portal>
         </Show>
       </div>
     </MainLayout>
