@@ -7,6 +7,7 @@ import { UserCard } from '@components/features/users/UserCard';
 import { CreateUserModal } from '@components/features/users/CreateUserModal';
 import { Input } from '@components/ui/Input';
 import { Button } from '@components/ui/Button';
+import './Users.css';
 import { Search, UserPlus, Users as UsersIcon, RefreshCw, AlertCircle } from 'lucide-solid';
 
 export const UsersPage: Component = () => {
@@ -70,69 +71,47 @@ export const UsersPage: Component = () => {
 
   return (
     <MainLayout>
-      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '28px' }}>
-        {/* Header */}
-        <div style={{ display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', 'flex-wrap': 'wrap', gap: '16px' }}>
+      <div class="page">
+        {/* Encabezado */}
+        <div class="page-header">
           <div>
-            <h1 style={{ 'font-size': '28px', 'font-weight': '800', color: 'var(--app-white)', margin: '0' }}>
-              Gestión de Usuarios
-            </h1>
-            <p style={{ color: 'var(--text-secondary)', 'font-size': '14px', 'margin-top': '4px' }}>
+            <h1 class="page-header__title">Gestión de Usuarios</h1>
+            <p class="users-subtitle">
               Administración centralizada de cuentas y roles para la plataforma delivery.
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <Button variant="outline" icon={<RefreshCw size={16} />} onClick={fetchUsers}>
+          <div class="page-header__actions">
+            <Button variant="outline" class="btn--touch" icon={<RefreshCw size={16} />} onClick={fetchUsers}>
               Refrescar
             </Button>
-            <Button variant="primary" icon={<UserPlus size={16} />} onClick={() => setIsModalOpen(true)}>
+            <Button variant="primary" class="btn--touch" icon={<UserPlus size={16} />} onClick={() => setIsModalOpen(true)}>
               Nuevo Usuario
             </Button>
           </div>
         </div>
 
-        {/* Search & Role Filter Bar */}
-        <div
-          style={{
-            display: 'flex',
-            'align-items': 'center',
-            'justify-content': 'space-between',
-            gap: '16px',
-            'flex-wrap': 'wrap',
-            'background-color': 'var(--app-dark-100)',
-            padding: '16px',
-            'border-radius': 'var(--radius-lg)',
-            border: '1px solid var(--border-color)',
-          }}
-        >
-          <div style={{ flex: '1', 'min-width': '260px' }}>
+        {/* Buscador (a todo el ancho en móvil) y pestañas de rol */}
+        <div class="card users-toolbar">
+          <div class="users-search">
             <Input
               placeholder="Buscar por nombre o correo..."
+              aria-label="Buscar usuario por nombre o correo"
               value={search()}
               onInput={(e) => setSearch(e.currentTarget.value)}
               icon={<Search size={18} />}
             />
           </div>
 
-          {/* Role Filter Pills */}
-          <div style={{ display: 'flex', gap: '8px', 'flex-wrap': 'wrap' }}>
+          {/* Pestañas de rol: se desplazan dentro de su contenedor, no la página */}
+          <div class="users-tabs" role="group" aria-label="Filtrar por rol">
             <For each={roles}>
               {(roleItem) => (
                 <button
+                  type="button"
+                  class={`users-tab${selectedRole() === roleItem.key ? ' users-tab--active' : ''}`}
+                  aria-pressed={selectedRole() === roleItem.key}
                   onClick={() => setSelectedRole(roleItem.key)}
-                  style={{
-                    padding: '8px 16px',
-                    'border-radius': 'var(--radius-pill)',
-                    'font-size': '13px',
-                    'font-weight': '600',
-                    border: '1px solid',
-                    'border-color': selectedRole() === roleItem.key ? 'var(--app-green)' : 'var(--border-color)',
-                    'background-color': selectedRole() === roleItem.key ? 'var(--app-green-light)' : 'transparent',
-                    color: selectedRole() === roleItem.key ? 'var(--app-green)' : 'var(--text-secondary)',
-                    cursor: 'pointer',
-                    transition: 'var(--transition-fast)',
-                  }}
                 >
                   {roleItem.label}
                 </button>
@@ -142,35 +121,25 @@ export const UsersPage: Component = () => {
         </div>
 
         <Show when={error()}>
-          <div role="alert" style={{ color: 'var(--app-danger)', padding: '12px', display: 'flex', gap: '8px' }}>
+          <div class="alert alert--error" role="alert">
             <AlertCircle size={18} />
             <span>{error()}</span>
           </div>
         </Show>
 
-        {/* Users List Grid */}
-        <Show when={!isLoading()} fallback={<div style={{ color: 'var(--text-muted)', 'text-align': 'center', padding: '40px' }}>Cargando usuarios...</div>}>
+        {/* Lista de usuarios */}
+        <Show when={!isLoading()} fallback={<div class="users-loading">Cargando usuarios...</div>}>
           <Show
             when={filteredUsers().length > 0}
             fallback={
-              <div
-                style={{
-                  'text-align': 'center',
-                  padding: '60px 20px',
-                  'background-color': 'var(--app-dark-100)',
-                  'border-radius': 'var(--radius-lg)',
-                  border: '1px dashed var(--border-color)',
-                }}
-              >
-                <UsersIcon size={40} color="var(--app-gray-500)" />
-                <h3 style={{ color: 'var(--app-white)', 'margin-top': '12px' }}>{error() ? 'No se pudo mostrar la lista' : 'No se encontraron usuarios'}</h3>
-                <p style={{ color: 'var(--text-muted)', 'font-size': '14px', 'margin-top': '4px' }}>
-                  Intenta cambiar los términos de búsqueda o el filtro de rol.
-                </p>
+              <div class="empty-state users-empty">
+                <UsersIcon size={40} />
+                <h3 class="users-empty__title">{error() ? 'No se pudo mostrar la lista' : 'No se encontraron usuarios'}</h3>
+                <p>Intenta cambiar los términos de búsqueda o el filtro de rol.</p>
               </div>
             }
           >
-            <div style={{ display: 'grid', 'grid-template-columns': 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px' }}>
+            <div class="grid-cards">
               <For each={filteredUsers()}>
                 {(user) => <UserCard user={user} onDelete={handleDeleteUser} />}
               </For>

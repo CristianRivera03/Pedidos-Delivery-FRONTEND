@@ -1,0 +1,297 @@
+/* Gestión de Productos (M4). Mobile-first: base = < 640px, luego min-width 640px y 1024px. */
+
+.products-subtitle {
+  margin-top: var(--space-1);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ---------- Filtros: apilados en móvil ---------- */
+.products-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.products-filters__search {
+  flex: 1;
+  min-width: 0;
+}
+
+.products-filters__category {
+  width: 100%;
+}
+
+/* ---------- Tarjeta de la tabla ---------- */
+.products-table-card {
+  overflow: hidden;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+/* En móvil las filas son tarjetas; el contenedor solo aporta separación. */
+.products-table-wrap {
+  padding: var(--space-3);
+}
+
+.products-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4);
+  color: var(--text-muted);
+}
+
+.products-spin {
+  animation: spin 1s linear infinite;
+}
+
+.products-empty__title {
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+/* ---------- Celdas ---------- */
+.products-product {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.products-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  color: var(--text-muted);
+  background-color: var(--app-dark-300);
+  border-radius: var(--radius-md);
+}
+
+.products-thumb__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.products-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.products-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.products-category {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-green);
+}
+
+.products-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.products-stock {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.products-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Solo el ícono va en rojo, igual que antes; el texto conserva el color del botón fantasma. */
+.products-actions__danger svg {
+  color: var(--app-danger);
+}
+
+/* En móvil la celda de producto y la de acciones ocupan todo el ancho y no llevan rótulo. */
+.products-cell--main::before,
+.products-cell--actions::before {
+  display: none;
+}
+
+.products-cell--actions {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-color);
+}
+
+.products-cell--actions .products-actions {
+  width: 100%;
+}
+
+.products-cell--actions .products-actions > .btn {
+  flex: 1;
+}
+
+/* ---------- Paginación ---------- */
+.products-pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--app-dark-200);
+  border-top: 1px solid var(--border-color);
+}
+
+.products-pagination__info {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.products-pagination__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.products-pagination__actions > .btn {
+  flex: 1;
+}
+
+/* ---------- Modales ---------- */
+.products-modal__title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.products-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* El formulario envuelve cuerpo y pie para que el cuerpo sea lo único que se desplaza. */
+.products-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.products-preview {
+  height: 100px;
+  overflow: hidden;
+  background-color: var(--app-dark-300);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.products-preview__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.products-textarea {
+  resize: vertical;
+}
+
+.products-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.products-check__input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--app-green);
+}
+
+/* Confirmación de borrado: hoja inferior compacta en móvil, diálogo centrado desde 640px. */
+.products-confirm.modal {
+  height: auto;
+  margin-top: auto;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.products-confirm__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--app-danger);
+}
+
+.products-confirm__title {
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.products-confirm__text {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ---------- Tablet (>= 640px) ---------- */
+@media (min-width: 640px) {
+  .products-filters {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .products-filters__category {
+    width: 220px;
+  }
+
+  /* La tabla vuelve a ser tabla: sin relleno extra y con desplazamiento interno si no cabe. */
+  .products-table-wrap {
+    padding: 0;
+    overflow-x: auto;
+  }
+
+  .products-cell--actions {
+    padding-top: 14px;
+    border-top: none;
+  }
+
+  .products-cell--actions .products-actions {
+    width: auto;
+    justify-content: flex-end;
+  }
+
+  .products-cell--actions .products-actions > .btn {
+    flex: none;
+  }
+
+  .products-pagination {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .products-pagination__actions > .btn {
+    flex: none;
+  }
+
+  .products-confirm.modal {
+    max-width: 420px;
+    margin-top: 0;
+    border-radius: var(--radius-lg);
+  }
+}
