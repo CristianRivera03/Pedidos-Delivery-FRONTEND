@@ -21,82 +21,33 @@ export const UsersPage: Component = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const currentToken = authStore.token() || '';
-      const data = await userService.getUsers(currentToken);
+      const data = await userService.getUsers(authStore.token() || '');
       setUsers(data);
     } catch (err: unknown) {
-      console.warn('Backend /users request failed or unauthenticated, loading fallback users data', err);
-      // Mock Fallback Users for demonstration if backend requires specific seeds
-      setUsers([
-        {
-          id: '1',
-          name: 'Cristian Rivera (Admin)',
-          email: 'cristian@delivery.com',
-          role: 'ADMIN',
-          isActive: true,
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: '2',
-          name: 'María Repartos',
-          email: 'maria@delivery.com',
-          role: 'DELIVERY',
-          isActive: true,
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: '3',
-          name: 'Restaurante El Sabor',
-          email: 'contacto@elsabor.com',
-          role: 'RESTAURANT',
-          isActive: true,
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: '4',
-          name: 'Juan Pérez (Cliente)',
-          email: 'juan.perez@gmail.com',
-          role: 'CUSTOMER',
-          isActive: true,
-          createdAt: new Date().toISOString(),
-        },
-      ]);
+      setUsers([]);
+      setError(err instanceof Error ? err.message : 'No se pudieron cargar los usuarios');
     } finally {
       setIsLoading(false);
     }
   };
 
-  onMount(() => {
-    fetchUsers();
-  });
+  onMount(() => { fetchUsers(); });
 
   const handleCreateUser = async (dto: CreateUserDTO) => {
-    const currentToken = authStore.token() || '';
-    try {
-      const newUser = await userService.createUser(dto, currentToken);
-      setUsers((prev) => [newUser, ...prev]);
-    } catch (err) {
-      // Direct local creation if backend rejects or unauthenticated demo
-      const mockUser: User = {
-        id: Math.random().toString(36).substring(2, 9),
-        name: dto.name,
-        email: dto.email,
-        role: dto.role || 'CUSTOMER',
-        isActive: true,
-        createdAt: new Date().toISOString(),
-      };
-      setUsers((prev) => [mockUser, ...prev]);
-    }
+    setError(null);
+    // El modal captura el error y permanece abierto si el servidor rechaza el alta.
+    const newUser = await userService.createUser(dto, authStore.token() || '');
+    setUsers((prev) => [newUser, ...prev]);
   };
 
   const handleDeleteUser = async (id: string) => {
+    setError(null);
     try {
-      const currentToken = authStore.token() || '';
-      await userService.deleteUser(id, currentToken);
-    } catch {
-      // Local removal
+      await userService.deleteUser(id, authStore.token() || '');
+      setUsers((prev) => prev.filter((u) => u.id !== id));
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'No se pudo eliminar el usuario');
     }
-    setUsers((prev) => prev.filter((u) => u.id !== id));
   };
 
   const filteredUsers = createMemo(() => {
@@ -190,6 +141,13 @@ export const UsersPage: Component = () => {
           </div>
         </div>
 
+        <Show when={error()}>
+          <div role="alert" style={{ color: 'var(--app-danger)', padding: '12px', display: 'flex', gap: '8px' }}>
+            <AlertCircle size={18} />
+            <span>{error()}</span>
+          </div>
+        </Show>
+
         {/* Users List Grid */}
         <Show when={!isLoading()} fallback={<div style={{ color: 'var(--text-muted)', 'text-align': 'center', padding: '40px' }}>Cargando usuarios...</div>}>
           <Show
@@ -205,7 +163,7 @@ export const UsersPage: Component = () => {
                 }}
               >
                 <UsersIcon size={40} color="var(--app-gray-500)" />
-                <h3 style={{ color: 'var(--app-white)', 'margin-top': '12px' }}>No se encontraron usuarios</h3>
+                <h3 style={{ color: 'var(--app-white)', 'margin-top': '12px' }}>{error() ? 'No se pudo mostrar la lista' : 'No se encontraron usuarios'}</h3>
                 <p style={{ color: 'var(--text-muted)', 'font-size': '14px', 'margin-top': '4px' }}>
                   Intenta cambiar los términos de búsqueda o el filtro de rol.
                 </p>

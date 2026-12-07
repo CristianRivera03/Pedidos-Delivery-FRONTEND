@@ -1,3 +1,27 @@
+## Entorno de producción
+
+| Servicio | URL |
+|---|---|
+| Frontend — Netlify | https://app-delivery-frontend.netlify.app/login |
+| Backend — Render | https://pedidos-delivery-backend.onrender.com/health |
+| Documentación Swagger | https://pedidos-delivery-backend.onrender.com/api/docs |
+
+## Pruebas automatizadas
+
+El frontend utiliza Vitest y jsdom para ejecutar pruebas automatizadas de validación de datos.
+
+- Ejecutar pruebas: `npm test`
+- Generar cobertura: `npm run test:coverage`
+
+## Integración y despliegue continuo
+
+El pipeline de GitHub Actions contempla análisis estático, validación de tipos, pruebas automatizadas, cobertura de código, auditoría de dependencias y compilación.
+
+El despliegue en Netlify está condicionado a las validaciones exitosas y a la configuración autorizada del entorno de producción.
+
+## Seguridad e integridad de datos
+
+Se eliminaron los mecanismos de simulación de usuarios ante errores de comunicación con la API. La gestión de usuarios utiliza exclusivamente información proporcionada por el backend.
 ## Usage
 
 ```bash
