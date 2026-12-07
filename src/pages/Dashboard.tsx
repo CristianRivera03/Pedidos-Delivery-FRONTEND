@@ -2,11 +2,11 @@ import { Component, Show, For } from 'solid-js';
 import { MainLayout } from '@components/layout/MainLayout';
 import { authStore } from '@state/auth.store';
 import { Badge } from '@components/ui/Badge';
-import { Button } from '@components/ui/Button';
 import { ShoppingBag, Package, UserCircle } from 'lucide-solid';
 import { A } from '@solidjs/router';
 import { NAV_ITEMS, canAccess } from '@config/access';
 import { DashboardMetrics } from '@components/features/dashboard/DashboardMetrics';
+import './Dashboard.css';
 
 export const Dashboard: Component = () => {
   // Accesos rápidos según el rol (contrato §12.1), sin el propio Dashboard
@@ -15,73 +15,30 @@ export const Dashboard: Component = () => {
 
   return (
     <MainLayout>
-      <div
-        style={{
-          display: 'flex',
-          'flex-direction': 'column',
-          gap: '32px',
-        }}
-      >
-        {/* Welcome Header */}
-        <div
-          style={{
-            display: 'flex',
-            'align-items': 'center',
-            'justify-content': 'space-between',
-            'flex-wrap': 'wrap',
-            gap: '16px',
-          }}
-        >
+      <div class="page">
+        {/* Encabezado de bienvenida */}
+        <div class="page-header">
           <div>
-            <div
-              style={{
-                display: 'flex',
-                'align-items': 'center',
-                gap: '10px',
-              }}
-            >
-              <h1
-                style={{
-                  'font-size': '28px',
-                  'font-weight': '800',
-                  color: 'var(--app-white)',
-                  margin: '0',
-                }}
-              >
-                ¡Hola, {authStore.user()?.name || 'Usuario'}!
-              </h1>
+            <div class="dashboard-welcome">
+              <h1 class="page-header__title">¡Hola, {authStore.user()?.name || 'Usuario'}!</h1>
 
               <Badge role={authStore.user()?.role} />
             </div>
 
-            <p
-              style={{
-                color: 'var(--text-secondary)',
-                'font-size': '14px',
-                'margin-top': '4px',
-              }}
-            >
-              Bienvenido al centro de mando de App Delivery con reactividad en
-              tiempo real.
+            <p class="dashboard-subtitle">
+              Bienvenido al centro de mando de App Delivery con reactividad en tiempo real.
             </p>
           </div>
 
-          {/* BOTONES PRINCIPALES */}
-          <div
-            style={{
-              display: 'flex',
-              gap: '12px',
-              'flex-wrap': 'wrap',
-            }}
-          >
+          {/* ACCESOS RÁPIDOS */}
+          <div class="cluster">
             <For each={quickLinks()}>
               {(item, index) => {
                 const Icon = item.icon;
                 return (
-                  <A href={item.route} style={{ 'text-decoration': 'none' }}>
-                    <Button variant={index() === 0 ? 'primary' : 'outline'} icon={<Icon size={16} />}>
-                      {item.label(authStore.userRole()!)}
-                    </Button>
+                  <A href={item.route} class={`btn btn--touch ${index() === 0 ? 'btn--primary' : 'btn--outline'}`}>
+                    <Icon size={16} />
+                    <span>{item.label(authStore.userRole()!)}</span>
                   </A>
                 );
               }}
@@ -96,165 +53,40 @@ export const Dashboard: Component = () => {
 
         {/* DASHBOARD CUSTOMER */}
         <Show when={authStore.userRole() === 'CUSTOMER'}>
-          <div
-            style={{
-              display: 'grid',
-              'grid-template-columns':
-                'repeat(auto-fit, minmax(240px, 1fr))',
-              gap: '20px',
-            }}
-          >
+          <div class="grid-cards">
             {/* CATÁLOGO */}
-            <A href="/catalog" style={{ 'text-decoration': 'none' }}>
-              <div
-                style={{
-                  'background-color': 'var(--app-dark-100)',
-                  border: '1px solid var(--border-color)',
-                  'border-radius': 'var(--radius-lg)',
-                  padding: '24px',
-                  display: 'flex',
-                  'flex-direction': 'column',
-                  gap: '14px',
-                  cursor: 'pointer',
-                  transition: 'var(--transition-fast)',
-                }}
-              >
-                <div
-                  style={{
-                    width: '42px',
-                    height: '42px',
-                    'border-radius': 'var(--radius-pill)',
-                    'background-color': 'var(--app-green-light)',
-                    color: 'var(--app-green)',
-                    display: 'flex',
-                    'align-items': 'center',
-                    'justify-content': 'center',
-                  }}
-                >
-                  <ShoppingBag size={20} />
-                </div>
-
-                <h2
-                  style={{
-                    color: 'var(--app-white)',
-                    'font-size': '18px',
-                    margin: '0',
-                  }}
-                >
-                  Catálogo de Productos
-                </h2>
-
-                <p
-                  style={{
-                    color: 'var(--text-secondary)',
-                    'font-size': '14px',
-                    margin: '0',
-                  }}
-                >
-                  Explora nuestro menú, filtra por categoría y realiza tu
-                  pedido.
-                </p>
+            <A href="/catalog" class="card card--interactive dashboard-card">
+              <div class="dashboard-card__icon">
+                <ShoppingBag size={20} />
               </div>
+
+              <h2 class="dashboard-card__title">Catálogo de Productos</h2>
+
+              <p class="dashboard-card__text">
+                Explora nuestro menú, filtra por categoría y realiza tu pedido.
+              </p>
             </A>
 
             {/* ESTADO DE PEDIDOS */}
-            <A href="/orders" style={{ 'text-decoration': 'none' }}>
-              <div
-                style={{
-                  'background-color': 'var(--app-dark-100)',
-                  border: '1px solid var(--border-color)',
-                  'border-radius': 'var(--radius-lg)',
-                  padding: '24px',
-                  display: 'flex',
-                  'flex-direction': 'column',
-                  gap: '14px',
-                  cursor: 'pointer',
-                  transition: 'var(--transition-fast)',
-                }}
-              >
-                <div
-                  style={{
-                    width: '42px',
-                    height: '42px',
-                    'border-radius': 'var(--radius-pill)',
-                    'background-color': 'var(--app-green-light)',
-                    color: 'var(--app-green)',
-                    display: 'flex',
-                    'align-items': 'center',
-                    'justify-content': 'center',
-                  }}
-                >
-                  <Package size={20} />
-                </div>
-
-                <h2
-                  style={{
-                    color: 'var(--app-white)',
-                    'font-size': '18px',
-                    margin: '0',
-                  }}
-                >
-                  Estado de pedidos
-                </h2>
-
-                <p
-                  style={{
-                    color: 'var(--text-secondary)',
-                    'font-size': '14px',
-                    margin: '0',
-                  }}
-                >
-                  Revisa el estado y progreso de tus pedidos.
-                </p>
+            <A href="/orders" class="card card--interactive dashboard-card">
+              <div class="dashboard-card__icon">
+                <Package size={20} />
               </div>
+
+              <h2 class="dashboard-card__title">Estado de pedidos</h2>
+
+              <p class="dashboard-card__text">Revisa el estado y progreso de tus pedidos.</p>
             </A>
 
             {/* MI PERFIL */}
-            <div
-              style={{
-                'background-color': 'var(--app-dark-100)',
-                border: '1px solid var(--border-color)',
-                'border-radius': 'var(--radius-lg)',
-                padding: '24px',
-                display: 'flex',
-                'flex-direction': 'column',
-                gap: '14px',
-              }}
-            >
-              <div
-                style={{
-                  width: '42px',
-                  height: '42px',
-                  'border-radius': 'var(--radius-pill)',
-                  'background-color': 'var(--app-green-light)',
-                  color: 'var(--app-green)',
-                  display: 'flex',
-                  'align-items': 'center',
-                  'justify-content': 'center',
-                }}
-              >
+            <div class="card dashboard-card">
+              <div class="dashboard-card__icon">
                 <UserCircle size={20} />
               </div>
 
-              <h2
-                style={{
-                  color: 'var(--app-white)',
-                  'font-size': '18px',
-                  margin: '0',
-                }}
-              >
-                Mi perfil
-              </h2>
+              <h2 class="dashboard-card__title">Mi perfil</h2>
 
-              <p
-                style={{
-                  color: 'var(--text-secondary)',
-                  'font-size': '14px',
-                  margin: '0',
-                }}
-              >
-                Consulta la información de tu cuenta.
-              </p>
+              <p class="dashboard-card__text">Consulta la información de tu cuenta.</p>
             </div>
           </div>
         </Show>

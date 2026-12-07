@@ -1,0 +1,24 @@
+/* Página 404 (M4). Reusa .app-shell y .empty-state; esto solo centra el contenido y fija los tamaños. */
+
+.notfound {
+  flex: 1;
+  justify-content: center;
+  background-color: var(--bg-main);
+}
+
+.notfound__code {
+  font-size: 80px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--app-green);
+}
+
+.notfound__title {
+  font-size: 24px;
+  color: var(--text-primary);
+}
+
+.notfound__text {
+  margin-bottom: var(--space-3);
+  color: var(--text-secondary);
+}

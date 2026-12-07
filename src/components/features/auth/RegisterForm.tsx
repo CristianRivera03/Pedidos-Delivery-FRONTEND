@@ -70,24 +70,9 @@ export const RegisterForm: Component = () => {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{ display: 'flex', 'flex-direction': 'column', gap: '16px', width: '100%' }}
-    >
+    <form onSubmit={handleSubmit} class="stack">
       <Show when={validationError() || authStore.error()}>
-        <div
-          style={{
-            padding: '12px 16px',
-            'background-color': 'var(--app-danger-light)',
-            border: '1px solid rgba(225, 25, 0, 0.3)',
-            'border-radius': 'var(--radius-md)',
-            color: '#ff4d4d',
-            'font-size': '13px',
-            display: 'flex',
-            'align-items': 'center',
-            gap: '10px',
-          }}
-        >
+        <div class="alert alert--error" role="alert">
           <AlertCircle size={18} />
           <span>{validationError() || authStore.error()}</span>
         </div>

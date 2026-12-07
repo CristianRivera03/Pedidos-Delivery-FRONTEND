@@ -1,0 +1,205 @@
+/* Gestión de Categorías (M4). Mismo patrón que Productos. Mobile-first: base = < 640px. */
+
+.categories-subtitle {
+  margin-top: var(--space-1);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ---------- Tarjeta de la tabla ---------- */
+.categories-table-card {
+  overflow: hidden;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+/* En móvil las filas son tarjetas; el contenedor solo aporta separación. */
+.categories-table-wrap {
+  padding: var(--space-3);
+}
+
+.categories-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4);
+  color: var(--text-muted);
+}
+
+.categories-spin {
+  animation: spin 1s linear infinite;
+}
+
+.categories-empty__title {
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+/* ---------- Celdas ---------- */
+.categories-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.categories-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--app-green);
+  background-color: var(--app-green-light);
+  border-radius: var(--radius-sm);
+}
+
+.categories-name__text {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.categories-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.categories-desc--empty {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.categories-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Solo el ícono va en rojo, igual que antes. */
+.categories-actions__danger svg {
+  color: var(--app-danger);
+}
+
+/* En móvil la celda de nombre y la de acciones ocupan todo el ancho y no llevan rótulo. */
+.categories-cell--main::before,
+.categories-cell--actions::before {
+  display: none;
+}
+
+.categories-cell--actions {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-color);
+}
+
+.categories-cell--actions .categories-actions {
+  width: 100%;
+}
+
+.categories-cell--actions .categories-actions > .btn {
+  flex: 1;
+}
+
+/* ---------- Modales ---------- */
+.categories-modal__title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.categories-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* El formulario envuelve cuerpo y pie para que el cuerpo sea lo único que se desplaza. */
+.categories-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.categories-textarea {
+  resize: vertical;
+}
+
+.categories-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.categories-check__input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--app-green);
+}
+
+/* Confirmación de borrado: hoja inferior compacta en móvil, diálogo centrado desde 640px. */
+.categories-confirm.modal {
+  height: auto;
+  margin-top: auto;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.categories-confirm__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--app-danger);
+}
+
+.categories-confirm__title {
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.categories-confirm__text {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ---------- Tablet (>= 640px) ---------- */
+@media (min-width: 640px) {
+  .categories-table-wrap {
+    padding: 0;
+    overflow-x: auto;
+  }
+
+  .categories-desc {
+    max-width: 300px;
+  }
+
+  .categories-cell--actions {
+    padding-top: 14px;
+    border-top: none;
+  }
+
+  .categories-cell--actions .categories-actions {
+    width: auto;
+    justify-content: flex-end;
+  }
+
+  .categories-cell--actions .categories-actions > .btn {
+    flex: none;
+  }
+
+  .categories-confirm.modal {
+    max-width: 420px;
+    margin-top: 0;
+    border-radius: var(--radius-lg);
+  }
+}

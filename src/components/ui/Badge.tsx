@@ -8,58 +8,24 @@ export interface BadgeProps {
   children?: JSX.Element;
 }
 
+// Colores y tamaños viven en components.css (.badge y sus modificadores); aquí solo se elige la clase.
+const ROLE_CLASS: Record<UserRole, string> = {
+  ADMIN: 'badge--role-admin',
+  DELIVERY: 'badge--role-delivery',
+  RESTAURANT: 'badge--role-restaurant',
+  CUSTOMER: 'badge--role-customer',
+};
+
 export const Badge: Component<BadgeProps> = (props) => {
   const [local] = splitProps(props, ['role', 'variant', 'children']);
 
-  const getConfig = () => {
-    if (local.role) {
-      switch (local.role) {
-        case 'ADMIN':
-          return { bg: 'rgba(255, 183, 3, 0.15)', color: '#FFB703', label: ROLE_LABELS.ADMIN.toUpperCase() };
-        case 'DELIVERY':
-          return { bg: 'rgba(39, 110, 241, 0.15)', color: '#276EF1', label: ROLE_LABELS.DELIVERY.toUpperCase() };
-        case 'RESTAURANT':
-          return { bg: 'rgba(6, 193, 103, 0.15)', color: '#06C167', label: ROLE_LABELS.RESTAURANT.toUpperCase() };
-        case 'CUSTOMER':
-        default:
-          return { bg: 'rgba(255, 255, 255, 0.1)', color: '#D1D1D1', label: ROLE_LABELS.CUSTOMER.toUpperCase() };
-      }
-    }
-
-    switch (local.variant) {
-      case 'success':
-        return { bg: 'rgba(6, 193, 103, 0.15)', color: '#06C167', label: '' };
-      case 'warning':
-        return { bg: 'rgba(255, 183, 3, 0.15)', color: '#FFB703', label: '' };
-      case 'danger':
-        return { bg: 'rgba(225, 25, 0, 0.15)', color: '#E11900', label: '' };
-      case 'info':
-        return { bg: 'rgba(39, 110, 241, 0.15)', color: '#276EF1', label: '' };
-      case 'neutral':
-      default:
-        return { bg: 'rgba(255, 255, 255, 0.1)', color: '#D1D1D1', label: '' };
-    }
+  const modifier = () => {
+    if (local.role) return ROLE_CLASS[local.role] ?? ROLE_CLASS.CUSTOMER;
+    return `badge--${local.variant ?? 'neutral'}`;
   };
 
-  const config = () => getConfig();
+  // Las etiquetas de rol salen de ROLE_LABELS (J1), por ejemplo RESTAURANT → "Cocina".
+  const roleLabel = () => (local.role ? (ROLE_LABELS[local.role] ?? ROLE_LABELS.CUSTOMER).toUpperCase() : '');
 
-  return (
-    <span
-      style={{
-        display: 'inline-flex',
-        'align-items': 'center',
-        padding: '4px 10px',
-        'border-radius': 'var(--radius-pill)',
-        'font-size': '11px',
-        'font-weight': '700',
-        'letter-spacing': '0.5px',
-        'text-transform': 'uppercase',
-        'background-color': config().bg,
-        color: config().color,
-        border: `1px solid ${config().color}33`,
-      }}
-    >
-      {local.children || config().label}
-    </span>
-  );
+  return <span class={`badge ${modifier()}`}>{local.children || roleLabel()}</span>;
 };
