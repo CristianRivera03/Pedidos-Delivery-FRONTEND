@@ -704,3 +704,46 @@
     background: none;
   }
 }
+
+/* ---------- Modal de detalle (Admin) ---------- */
+.orders-scroll-lock {
+  overflow: hidden;
+}
+
+.orders-modal .modal__header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.orders-modal__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.orders-modal__close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md, 10px);
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.orders-modal__close:focus-visible {
+  outline: 2px solid var(--app-green);
+  outline-offset: 2px;
+}
+
+.orders-modal .orders-card__detail {
+  padding-top: 0;
+  border-top: none;
+}

@@ -6,11 +6,11 @@ import {
 
 import { ApiError } from '@core/errors/ApiError';
 
-const CORRELATION_HEADER = 'x-correlation-id';
-
-function newCorrelationId(): string {
-  return crypto.randomUUID();
-}
+import {
+  CORRELATION_HEADER,
+  newCorrelationId,
+  logTrace,
+} from '@infrastructure/observability/correlation';
 
 export class FetchHttpClient implements IHttpClient {
   private baseUrl: string;
@@ -70,12 +70,22 @@ export class FetchHttpClient implements IHttpClient {
       body: body ? JSON.stringify(body) : undefined,
     };
 
+    const startedAt = performance.now();
+    const tracePath = new URL(fullUrl).pathname;
+
     let response: Response;
 
     try {
       response = await fetch(fullUrl, config);
     } catch {
-      // Sin conexión, CORS o servidor caído
+      logTrace('http', {
+        method,
+        path: tracePath,
+        status: 0,
+        correlationId,
+        durationMs: Math.round(performance.now() - startedAt),
+      });
+
       throw new ApiError(
         'No se pudo conectar con el servidor. Revisa tu conexión.',
         0,
@@ -88,6 +98,14 @@ export class FetchHttpClient implements IHttpClient {
     const responseCorrelationId =
       response.headers.get(CORRELATION_HEADER) ||
       correlationId;
+
+    logTrace('http', {
+      method,
+      path: tracePath,
+      status: response.status,
+      correlationId: responseCorrelationId,
+      durationMs: Math.round(performance.now() - startedAt),
+    });
 
     if (!response.ok) {
       let errorMessage =
@@ -130,7 +148,6 @@ export class FetchHttpClient implements IHttpClient {
       );
     }
 
-    // Respuesta sin contenido
     if (response.status === 204) {
       return {} as T;
     }

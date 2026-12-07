@@ -3,7 +3,7 @@
 import { Component, For, Show, createMemo, createSignal } from 'solid-js';
 import type { Order, OrderStatus } from '@core/entities/order.entity';
 import { nextKitchenStatus, shortOrderId } from '@core/entities/order-status';
-import { minutesSince } from '@core/utils/format-date';
+import { formatAge, minutesSince } from '@core/utils/format-date';
 import { Button } from '@components/ui/Button';
 import { authStore } from '@state/auth.store';
 import { ordersStore } from '@state/orders.store';
@@ -111,7 +111,7 @@ export const KitchenOrdersView: Component = () => {
                             'kitchen-ticket__age--late': minutesSince(order.createdAt) >= 20,
                           }}
                         >
-                          hace {minutesSince(order.createdAt)} min
+                          {formatAge(order.createdAt)}
                         </span>
                       </header>
 
