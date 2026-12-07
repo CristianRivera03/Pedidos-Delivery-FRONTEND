@@ -6,6 +6,7 @@ import { productService, categoryService } from '@infrastructure/services';
 import { authStore } from '@state/auth.store';
 import { Button } from '@components/ui/Button';
 import { Input } from '@components/ui/Input';
+import './Products.css';
 import { Plus, Edit, Trash2, Package, Search, RefreshCw, AlertCircle, CheckCircle2, X, ChevronLeft, ChevronRight, Image } from 'lucide-solid';
 
 export const ProductsAdminPage: Component = () => {
@@ -217,127 +218,67 @@ export const ProductsAdminPage: Component = () => {
 
   return (
     <MainLayout>
-      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '28px' }}>
-        {/* Top Header */}
-        <div style={{ display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', 'flex-wrap': 'wrap', gap: '16px' }}>
+      <div class="page">
+        {/* Encabezado */}
+        <div class="page-header">
           <div>
-            <div style={{ display: 'flex', 'align-items': 'center', gap: '10px' }}>
-              <h1 style={{ 'font-size': '28px', 'font-weight': '800', color: 'var(--app-white)', margin: '0' }}>
-                Gestión de Productos
-              </h1>
-            </div>
-            <p style={{ color: 'var(--text-secondary)', 'font-size': '14px', 'margin-top': '4px' }}>
+            <h1 class="page-header__title">Gestión de Productos</h1>
+            <p class="products-subtitle">
               Administración completa del catálogo, precios (precio &gt; 0) y control de stock (stock &gt;= 0).
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <Button variant="outline" size="sm" onClick={fetchProducts} icon={<RefreshCw size={14} />}>
+          <div class="page-header__actions">
+            <Button variant="outline" size="sm" class="btn--touch" onClick={fetchProducts} icon={<RefreshCw size={14} />}>
               Refrescar
             </Button>
-            <Button variant="primary" onClick={openCreateModal} icon={<Plus size={16} />}>
+            <Button variant="primary" class="btn--touch" onClick={openCreateModal} icon={<Plus size={16} />}>
               Nuevo Producto
             </Button>
           </div>
         </div>
 
-        {/* Notifications */}
+        {/* Notificaciones */}
         <Show when={successMsg()}>
-          <div
-            class="animate-fade-in"
-            style={{
-              padding: '14px 18px',
-              'background-color': 'var(--app-green-light)',
-              border: '1px solid var(--app-green)',
-              'border-radius': 'var(--radius-md)',
-              color: 'var(--app-green)',
-              display: 'flex',
-              'align-items': 'center',
-              gap: '10px',
-              'font-size': '14px',
-              'font-weight': '600',
-            }}
-          >
+          <div class="alert alert--success animate-fade-in" role="status">
             <CheckCircle2 size={18} />
             <span>{successMsg()}</span>
           </div>
         </Show>
 
         <Show when={error()}>
-          <div
-            style={{
-              padding: '14px 18px',
-              'background-color': 'var(--app-danger-light)',
-              border: '1px solid var(--app-danger)',
-              'border-radius': 'var(--radius-md)',
-              color: 'var(--app-danger)',
-              display: 'flex',
-              'align-items': 'center',
-              gap: '10px',
-              'font-size': '14px',
-            }}
-          >
+          <div class="alert alert--error" role="alert">
             <AlertCircle size={18} />
             <span>{error()}</span>
           </div>
         </Show>
 
-        {/* Search & Category Filter Controls */}
-        <div
-          style={{
-            'background-color': 'var(--app-dark-100)',
-            border: '1px solid var(--border-color)',
-            'border-radius': 'var(--radius-lg)',
-            padding: '20px',
-            display: 'flex',
-            'gap': '16px',
-            'flex-wrap': 'wrap',
-          }}
-        >
-          <div style={{ flex: '1', 'min-width': '220px', position: 'relative' }}>
-            <Search size={18} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-            <input
+        {/* Buscador y filtro de categoría (apilados en móvil) */}
+        <div class="card products-filters">
+          <div class="products-filters__search">
+            <Input
               type="text"
               placeholder="Buscar por nombre de producto..."
+              aria-label="Buscar producto por nombre"
               value={searchQuery()}
               onInput={(e) => {
                 setSearchQuery(e.currentTarget.value);
                 setPage(1);
                 fetchProducts();
               }}
-              style={{
-                width: '100%',
-                'padding-left': '42px',
-                'padding-right': '16px',
-                height: '42px',
-                'background-color': 'var(--app-dark-300)',
-                border: '1px solid var(--border-color)',
-                'border-radius': 'var(--radius-md)',
-                color: 'var(--app-white)',
-                'font-size': '14px',
-                outline: 'none',
-              }}
+              icon={<Search size={18} />}
             />
           </div>
 
-          <div style={{ width: '220px' }}>
+          <div class="products-filters__category">
             <select
+              class="field__control"
+              aria-label="Filtrar por categoría"
               value={filterCategory()}
               onChange={(e) => {
                 setFilterCategory(e.currentTarget.value);
                 setPage(1);
                 fetchProducts();
-              }}
-              style={{
-                width: '100%',
-                height: '42px',
-                padding: '0 14px',
-                'background-color': 'var(--app-dark-300)',
-                border: '1px solid var(--border-color)',
-                'border-radius': 'var(--radius-md)',
-                color: 'var(--app-white)',
-                'font-size': '14px',
-                outline: 'none',
               }}
             >
               <option value="">Todas las Categorías</option>
@@ -348,133 +289,87 @@ export const ProductsAdminPage: Component = () => {
           </div>
         </div>
 
-        {/* Products Table */}
-        <div
-          style={{
-            'background-color': 'var(--app-dark-100)',
-            border: '1px solid var(--border-color)',
-            'border-radius': 'var(--radius-lg)',
-            overflow: 'hidden',
-          }}
-        >
+        {/* Tabla de productos */}
+        <div class="products-table-card">
           <Show when={isLoading()}>
-            <div style={{ display: 'flex', 'justify-content': 'center', 'align-items': 'center', padding: '60px 0', color: 'var(--text-muted)', gap: '12px' }}>
-              <RefreshCw size={24} class="animate-spin" style={{ animation: 'spin 1s linear infinite' }} />
+            <div class="products-loading">
+              <RefreshCw size={24} class="products-spin" />
               <span>Cargando productos...</span>
             </div>
           </Show>
 
           <Show when={!isLoading() && products().length === 0}>
-            <div style={{ padding: '60px 20px', 'text-align': 'center', color: 'var(--text-muted)' }}>
-              <Package size={40} style={{ margin: '0 auto 12px auto' }} />
-              <p style={{ 'font-size': '16px', color: 'var(--app-white)', margin: '0' }}>
-                No se encontraron productos
-              </p>
-              <p style={{ 'font-size': '14px', margin: '4px 0 0 0' }}>
-                Crea un nuevo producto o limpia los filtros.
-              </p>
+            <div class="empty-state">
+              <Package size={40} />
+              <p class="products-empty__title">No se encontraron productos</p>
+              <p>Crea un nuevo producto o limpia los filtros.</p>
             </div>
           </Show>
 
           <Show when={!isLoading() && products().length > 0}>
-            <div style={{ 'overflow-x': 'auto' }}>
-              <table style={{ width: '100%', 'border-collapse': 'collapse', 'text-align': 'left' }}>
+            <div class="products-table-wrap">
+              <table class="data-table data-table--stack">
                 <thead>
-                  <tr style={{ 'border-bottom': '1px solid var(--border-color)', 'background-color': 'var(--app-dark-200)' }}>
-                    <th style={{ padding: '14px 20px', 'font-size': '13px', color: 'var(--text-muted)', 'font-weight': '600' }}>Producto</th>
-                    <th style={{ padding: '14px 20px', 'font-size': '13px', color: 'var(--text-muted)', 'font-weight': '600' }}>Categoría</th>
-                    <th style={{ padding: '14px 20px', 'font-size': '13px', color: 'var(--text-muted)', 'font-weight': '600' }}>Precio</th>
-                    <th style={{ padding: '14px 20px', 'font-size': '13px', color: 'var(--text-muted)', 'font-weight': '600' }}>Stock</th>
-                    <th style={{ padding: '14px 20px', 'font-size': '13px', color: 'var(--text-muted)', 'font-weight': '600' }}>Estado</th>
-                    <th style={{ padding: '14px 20px', 'font-size': '13px', color: 'var(--text-muted)', 'font-weight': '600', 'text-align': 'right' }}>Acciones</th>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
                   <For each={products()}>
                     {(prod) => (
-                      <tr style={{ 'border-bottom': '1px solid var(--border-color)', transition: 'var(--transition-fast)' }}>
-                        <td style={{ padding: '14px 20px' }}>
-                          <div style={{ display: 'flex', 'align-items': 'center', gap: '12px' }}>
-                            <div
-                              style={{
-                                width: '42px',
-                                height: '42px',
-                                'border-radius': 'var(--radius-md)',
-                                'background-color': 'var(--app-dark-300)',
-                                display: 'flex',
-                                'align-items': 'center',
-                                'justify-content': 'center',
-                                overflow: 'hidden',
-                                'flex-shrink': '0',
-                              }}
-                            >
-                              <Show when={prod.imageUrl} fallback={<Image size={20} color="var(--text-muted)" />}>
-                                <img src={prod.imageUrl!} alt={prod.name} style={{ width: '100%', height: '100%', 'object-fit': 'cover' }} />
+                      <tr>
+                        <td data-label="Producto" class="products-cell--main">
+                          <div class="products-product">
+                            <div class="products-thumb">
+                              <Show when={prod.imageUrl} fallback={<Image size={20} />}>
+                                <img class="products-thumb__img" src={prod.imageUrl!} alt={prod.name} />
                               </Show>
                             </div>
                             <div>
-                              <div style={{ 'font-weight': '700', color: 'var(--app-white)', 'font-size': '14px' }}>{prod.name}</div>
-                              <div style={{ 'font-size': '12px', color: 'var(--text-muted)' }}>{prod.description || 'Sin descripción'}</div>
+                              <div class="products-name">{prod.name}</div>
+                              <div class="products-desc">{prod.description || 'Sin descripción'}</div>
                             </div>
                           </div>
                         </td>
-                        <td style={{ padding: '14px 20px' }}>
-                          <span style={{ 'font-size': '13px', color: 'var(--app-green)', 'font-weight': '600' }}>
-                            {getCategoryName(prod.categoryId)}
-                          </span>
+                        <td data-label="Categoría">
+                          <span class="products-category">{getCategoryName(prod.categoryId)}</span>
                         </td>
-                        <td style={{ padding: '14px 20px', 'font-weight': '700', color: 'var(--app-white)', 'font-size': '15px' }}>
+                        <td data-label="Precio" class="products-price">
                           ${Number(prod.price).toFixed(2)}
                         </td>
-                        <td style={{ padding: '14px 20px' }}>
-                          <span
-                            style={{
-                              padding: '4px 10px',
-                              'border-radius': 'var(--radius-pill)',
-                              'font-size': '12px',
-                              'font-weight': '700',
-                              'background-color': prod.stock > 0 ? 'rgba(6, 193, 103, 0.15)' : 'rgba(225, 25, 0, 0.15)',
-                              color: prod.stock > 0 ? '#06C167' : '#E11900',
-                            }}
-                          >
-                            {prod.stock} un.
-                          </span>
-                          <Show when={isSoldOut(prod)}>
-                            <span
-                              style={{
-                                'margin-left': '6px',
-                                padding: '4px 10px',
-                                'border-radius': 'var(--radius-pill)',
-                                'font-size': '12px',
-                                'font-weight': '700',
-                                'background-color': 'rgba(225, 25, 0, 0.15)',
-                                color: '#E11900',
-                              }}
-                            >
-                              Agotado
+                        <td data-label="Stock">
+                          <span class="products-stock">
+                            <span class={`badge ${prod.stock > 0 ? 'badge--success' : 'badge--danger'}`}>
+                              {prod.stock} un.
                             </span>
-                          </Show>
+                            {/* Badge "Agotado" de J3: se conserva tal cual */}
+                            <Show when={isSoldOut(prod)}>
+                              <span class="badge badge--danger">Agotado</span>
+                            </Show>
+                          </span>
                         </td>
-                        <td style={{ padding: '14px 20px' }}>
-                          <span
-                            style={{
-                              padding: '4px 10px',
-                              'border-radius': 'var(--radius-pill)',
-                              'font-size': '11px',
-                              'font-weight': '700',
-                              'background-color': prod.isActive ? 'rgba(39, 110, 241, 0.15)' : 'rgba(255, 255, 255, 0.1)',
-                              color: prod.isActive ? '#276EF1' : 'var(--text-muted)',
-                            }}
-                          >
+                        <td data-label="Estado">
+                          <span class={`badge ${prod.isActive ? 'badge--info' : 'badge--neutral'}`}>
                             {prod.isActive ? 'ACTIVO' : 'INACTIVO'}
                           </span>
                         </td>
-                        <td style={{ padding: '14px 20px', 'text-align': 'right' }}>
-                          <div style={{ display: 'flex', 'justify-content': 'flex-end', gap: '8px' }}>
-                            <Button variant="ghost" size="sm" onClick={() => openEditModal(prod)} icon={<Edit size={14} />}>
+                        <td data-label="Acciones" class="products-cell--actions">
+                          <div class="products-actions">
+                            <Button variant="ghost" size="sm" class="btn--touch" onClick={() => openEditModal(prod)} icon={<Edit size={14} />}>
                               Editar
                             </Button>
-                            <Button variant="ghost" size="sm" onClick={() => setDeletingId(prod.id)} icon={<Trash2 size={14} color="var(--app-danger)" />}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              class="btn--touch products-actions__danger"
+                              onClick={() => setDeletingId(prod.id)}
+                              icon={<Trash2 size={14} />}
+                            >
                               Eliminar
                             </Button>
                           </div>
@@ -487,25 +382,17 @@ export const ProductsAdminPage: Component = () => {
             </div>
           </Show>
 
-          {/* Pagination Footer */}
+          {/* Paginación */}
           <Show when={pagination() && pagination()!.totalPages > 1}>
-            <div
-              style={{
-                display: 'flex',
-                'align-items': 'center',
-                'justify-content': 'space-between',
-                padding: '16px 20px',
-                'border-top': '1px solid var(--border-color)',
-                'background-color': 'var(--app-dark-200)',
-              }}
-            >
-              <span style={{ color: 'var(--text-secondary)', 'font-size': '13px' }}>
+            <div class="products-pagination">
+              <span class="products-pagination__info">
                 Página <strong>{pagination()?.page}</strong> de <strong>{pagination()?.totalPages}</strong> ({pagination()?.totalItems} productos)
               </span>
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div class="products-pagination__actions">
                 <Button
                   variant="outline"
                   size="sm"
+                  class="btn--touch"
                   disabled={!pagination()?.hasPreviousPage}
                   onClick={() => { setPage(page() - 1); fetchProducts(); }}
                   icon={<ChevronLeft size={16} />}
@@ -515,6 +402,7 @@ export const ProductsAdminPage: Component = () => {
                 <Button
                   variant="outline"
                   size="sm"
+                  class="btn--touch"
                   disabled={!pagination()?.hasNextPage}
                   onClick={() => { setPage(page() + 1); fetchProducts(); }}
                   icon={<ChevronRight size={16} />}
@@ -526,186 +414,136 @@ export const ProductsAdminPage: Component = () => {
           </Show>
         </div>
 
-        {/* Create / Edit Modal */}
+        {/* Modal de crear / editar (pantalla completa en móvil) */}
         <Show when={isModalOpen()}>
-          <div
-            style={{
-              position: 'fixed',
-              inset: '0',
-              'background-color': 'rgba(0, 0, 0, 0.8)',
-              'backdrop-filter': 'blur(4px)',
-              'z-index': '1000',
-              display: 'flex',
-              'align-items': 'center',
-              'justify-content': 'center',
-              padding: '20px',
-            }}
-          >
-            <div
-              class="animate-fade-in"
-              style={{
-                'background-color': 'var(--app-dark-100)',
-                border: '1px solid var(--border-color)',
-                'border-radius': 'var(--radius-lg)',
-                width: '100%',
-                'max-width': '540px',
-                'max-height': '90vh',
-                overflow: 'y-auto',
-              }}
-            >
-              {/* Header */}
-              <div
-                style={{
-                  padding: '20px',
-                  'border-bottom': '1px solid var(--border-color)',
-                  display: 'flex',
-                  'align-items': 'center',
-                  'justify-content': 'space-between',
-                }}
-              >
-                <h3 style={{ margin: '0', color: 'var(--app-white)', 'font-size': '18px', 'font-weight': '700' }}>
+          <div class="modal-backdrop">
+            <div class="modal animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+              <div class="modal__header">
+                <h3 id="product-modal-title" class="products-modal__title">
                   {editingProduct() ? 'Editar Producto' : 'Nuevo Producto'}
                 </h3>
-                <button onClick={closeModal} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+                <button type="button" class="products-icon-btn" onClick={closeModal} aria-label="Cerrar">
                   <X size={20} />
                 </button>
               </div>
 
-              {/* Body */}
-              <form onSubmit={handleSubmit} style={{ padding: '20px', display: 'flex', 'flex-direction': 'column', gap: '16px' }}>
-                <Show when={modalError()}>
-                  <div
-                    style={{
-                      padding: '12px',
-                      'background-color': 'var(--app-danger-light)',
-                      border: '1px solid var(--app-danger)',
-                      'border-radius': 'var(--radius-md)',
-                      color: 'var(--app-danger)',
-                      'font-size': '13px',
-                      display: 'flex',
-                      'align-items': 'center',
-                      gap: '8px',
-                    }}
-                  >
-                    <AlertCircle size={16} />
-                    <span>{modalError()}</span>
-                  </div>
-                </Show>
+              <form class="products-form" onSubmit={handleSubmit}>
+                <div class="modal__body">
+                  <div class="form-grid">
+                    <Show when={modalError()}>
+                      <div class="alert alert--error field--full" role="alert">
+                        <AlertCircle size={16} />
+                        <span>{modalError()}</span>
+                      </div>
+                    </Show>
 
-                {/* Category Select */}
-                <div style={{ display: 'flex', 'flex-direction': 'column', gap: '6px' }}>
-                  <label style={{ 'font-size': '13px', 'font-weight': '600', color: 'var(--text-secondary)' }}>
-                    Categoría *
-                  </label>
-                  <select
-                    value={formData().categoryId}
-                    onChange={(e) => setFormData({ ...formData(), categoryId: e.currentTarget.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      height: '42px',
-                      padding: '0 14px',
-                      'background-color': 'var(--app-dark-300)',
-                      border: '1px solid var(--border-color)',
-                      'border-radius': 'var(--radius-md)',
-                      color: 'var(--app-white)',
-                      'font-size': '14px',
-                      outline: 'none',
-                    }}
-                  >
-                    <option value="" disabled>Selecciona una categoría</option>
-                    <For each={categories()}>
-                      {(cat) => <option value={cat.id}>{cat.name}</option>}
-                    </For>
-                  </select>
-                </div>
+                    <div class="field field--full">
+                      <label class="field__label" for="product-category">
+                        Categoría *
+                      </label>
+                      <select
+                        id="product-category"
+                        class="field__control"
+                        value={formData().categoryId}
+                        onChange={(e) => setFormData({ ...formData(), categoryId: e.currentTarget.value })}
+                        required
+                      >
+                        <option value="" disabled>Selecciona una categoría</option>
+                        <For each={categories()}>
+                          {(cat) => <option value={cat.id}>{cat.name}</option>}
+                        </For>
+                      </select>
+                    </div>
 
-                <Input
-                  label="Nombre del Producto *"
-                  placeholder="ej. Hamburguesa Doble Queso"
-                  value={formData().name}
-                  onInput={(e) => setFormData({ ...formData(), name: e.currentTarget.value })}
-                  required
-                />
+                    <div class="field--full">
+                      <Input
+                        label="Nombre del Producto *"
+                        placeholder="ej. Hamburguesa Doble Queso"
+                        value={formData().name}
+                        onInput={(e) => setFormData({ ...formData(), name: e.currentTarget.value })}
+                        required
+                      />
+                    </div>
 
-                <div style={{ display: 'grid', 'grid-template-columns': '1fr 1fr', gap: '16px' }}>
-                  <Input
-                    label="Precio ($) * (precio > 0)"
-                    type="number"
-                    step="0.01"
-                    placeholder="9.99"
-                    value={formData().price}
-                    onInput={(e) => setFormData({ ...formData(), price: e.currentTarget.value })}
-                    required
-                  />
-
-                  <Input
-                    label="Stock (unidades) * (stock >= 0)"
-                    type="number"
-                    step="1"
-                    placeholder="25"
-                    value={formData().stock}
-                    onInput={(e) => setFormData({ ...formData(), stock: e.currentTarget.value })}
-                    required
-                  />
-                </div>
-
-                <Input
-                  label="URL de Imagen (Opcional)"
-                  placeholder="https://ejemplo.com/imagen.jpg"
-                  value={formData().imageUrl}
-                  onInput={(e) => setFormData({ ...formData(), imageUrl: e.currentTarget.value })}
-                />
-
-                <Show when={formData().imageUrl}>
-                  <div style={{ height: '100px', 'border-radius': 'var(--radius-md)', overflow: 'hidden', border: '1px solid var(--border-color)', 'background-color': 'var(--app-dark-300)' }}>
-                    <img src={formData().imageUrl} alt="Preview" style={{ width: '100%', height: '100%', 'object-fit': 'cover' }} onError={(e) => (e.currentTarget.style.display = 'none')} />
-                  </div>
-                </Show>
-
-                <div style={{ display: 'flex', 'flex-direction': 'column', gap: '6px' }}>
-                  <label style={{ 'font-size': '13px', 'font-weight': '600', color: 'var(--text-secondary)' }}>
-                    Descripción (Opcional)
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Ingredientes o descripción del producto..."
-                    value={formData().description}
-                    onInput={(e) => setFormData({ ...formData(), description: e.currentTarget.value })}
-                    style={{
-                      width: '100%',
-                      padding: '12px',
-                      'background-color': 'var(--app-dark-300)',
-                      border: '1px solid var(--border-color)',
-                      'border-radius': 'var(--radius-md)',
-                      color: 'var(--app-white)',
-                      'font-size': '14px',
-                      outline: 'none',
-                      resize: 'vertical',
-                    }}
-                  />
-                </div>
-
-                <Show when={editingProduct()}>
-                  <div style={{ display: 'flex', 'align-items': 'center', gap: '10px' }}>
-                    <input
-                      type="checkbox"
-                      id="isActiveProd"
-                      checked={formData().isActive}
-                      onChange={(e) => setFormData({ ...formData(), isActive: e.currentTarget.checked })}
-                      style={{ width: '18px', height: '18px', 'accent-color': 'var(--app-green)' }}
+                    <Input
+                      label="Precio ($) * (precio > 0)"
+                      type="number"
+                      inputmode="decimal"
+                      step="0.01"
+                      placeholder="9.99"
+                      value={formData().price}
+                      onInput={(e) => setFormData({ ...formData(), price: e.currentTarget.value })}
+                      required
                     />
-                    <label for="isActiveProd" style={{ color: 'var(--app-white)', 'font-size': '14px', cursor: 'pointer' }}>
-                      Producto Activo en el Menú
-                    </label>
-                  </div>
-                </Show>
 
-                <div style={{ display: 'flex', 'justify-content': 'flex-end', gap: '12px', 'margin-top': '8px' }}>
-                  <Button type="button" variant="outline" onClick={closeModal}>
+                    <Input
+                      label="Stock (unidades) * (stock >= 0)"
+                      type="number"
+                      inputmode="numeric"
+                      step="1"
+                      placeholder="25"
+                      value={formData().stock}
+                      onInput={(e) => setFormData({ ...formData(), stock: e.currentTarget.value })}
+                      required
+                    />
+
+                    <div class="field--full">
+                      <Input
+                        label="URL de Imagen (Opcional)"
+                        inputmode="url"
+                        placeholder="https://ejemplo.com/imagen.jpg"
+                        value={formData().imageUrl}
+                        onInput={(e) => setFormData({ ...formData(), imageUrl: e.currentTarget.value })}
+                      />
+                    </div>
+
+                    <Show when={formData().imageUrl}>
+                      <div class="products-preview field--full">
+                        <img
+                          class="products-preview__img"
+                          src={formData().imageUrl}
+                          alt="Vista previa de la imagen"
+                          onError={(e) => (e.currentTarget.style.display = 'none')}
+                        />
+                      </div>
+                    </Show>
+
+                    <div class="field field--full">
+                      <label class="field__label" for="product-description">
+                        Descripción (Opcional)
+                      </label>
+                      <textarea
+                        id="product-description"
+                        class="field__control products-textarea"
+                        rows={3}
+                        placeholder="Ingredientes o descripción del producto..."
+                        value={formData().description}
+                        onInput={(e) => setFormData({ ...formData(), description: e.currentTarget.value })}
+                      />
+                    </div>
+
+                    <Show when={editingProduct()}>
+                      <div class="field--full">
+                        <label class="products-check" for="isActiveProd">
+                          <input
+                            class="products-check__input"
+                            type="checkbox"
+                            id="isActiveProd"
+                            checked={formData().isActive}
+                            onChange={(e) => setFormData({ ...formData(), isActive: e.currentTarget.checked })}
+                          />
+                          <span>Producto Activo en el Menú</span>
+                        </label>
+                      </div>
+                    </Show>
+                  </div>
+                </div>
+
+                <div class="modal__footer">
+                  <Button type="button" variant="outline" class="btn--touch" onClick={closeModal}>
                     Cancelar
                   </Button>
-                  <Button type="submit" variant="primary" isLoading={isSubmitting()}>
+                  <Button type="submit" variant="primary" class="btn--touch" isLoading={isSubmitting()}>
                     {editingProduct() ? 'Guardar Cambios' : 'Crear Producto'}
                   </Button>
                 </div>
@@ -714,47 +552,24 @@ export const ProductsAdminPage: Component = () => {
           </div>
         </Show>
 
-        {/* Delete confirmation modal */}
+        {/* Modal de confirmación de borrado */}
         <Show when={deletingId()}>
-          <div
-            style={{
-              position: 'fixed',
-              inset: '0',
-              'background-color': 'rgba(0, 0, 0, 0.8)',
-              'backdrop-filter': 'blur(4px)',
-              'z-index': '1000',
-              display: 'flex',
-              'align-items': 'center',
-              'justify-content': 'center',
-              padding: '20px',
-            }}
-          >
-            <div
-              class="animate-fade-in"
-              style={{
-                'background-color': 'var(--app-dark-100)',
-                border: '1px solid var(--border-color)',
-                'border-radius': 'var(--radius-lg)',
-                padding: '24px',
-                width: '100%',
-                'max-width': '420px',
-                display: 'flex',
-                'flex-direction': 'column',
-                gap: '16px',
-              }}
-            >
-              <div style={{ display: 'flex', 'align-items': 'center', gap: '12px', color: 'var(--app-danger)' }}>
-                <Trash2 size={24} />
-                <h3 style={{ margin: '0', color: 'var(--app-white)', 'font-size': '18px' }}>Confirmar Eliminación</h3>
+          <div class="modal-backdrop">
+            <div class="modal products-confirm animate-fade-in" role="alertdialog" aria-modal="true" aria-labelledby="product-delete-title">
+              <div class="modal__body stack">
+                <div class="products-confirm__head">
+                  <Trash2 size={24} />
+                  <h3 id="product-delete-title" class="products-confirm__title">Confirmar Eliminación</h3>
+                </div>
+                <p class="products-confirm__text">
+                  ¿Estás seguro de eliminar este producto? Se aplicará Soft Delete (`deletedAt`).
+                </p>
               </div>
-              <p style={{ margin: '0', color: 'var(--text-secondary)', 'font-size': '14px' }}>
-                ¿Estás seguro de eliminar este producto? Se aplicará Soft Delete (`deletedAt`).
-              </p>
-              <div style={{ display: 'flex', 'justify-content': 'flex-end', gap: '12px' }}>
-                <Button variant="outline" onClick={() => setDeletingId(null)}>
+              <div class="modal__footer">
+                <Button variant="outline" fullWidth class="btn--touch" onClick={() => setDeletingId(null)}>
                   Cancelar
                 </Button>
-                <Button variant="danger" onClick={() => handleDelete(deletingId()!)}>
+                <Button variant="danger" fullWidth class="btn--touch" onClick={() => handleDelete(deletingId()!)}>
                   Sí, Eliminar
                 </Button>
               </div>

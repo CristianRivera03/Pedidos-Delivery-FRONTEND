@@ -5,6 +5,7 @@ import { categoryService } from '@infrastructure/services';
 import { authStore } from '@state/auth.store';
 import { Button } from '@components/ui/Button';
 import { Input } from '@components/ui/Input';
+import './Categories.css';
 import { Plus, Edit, Trash2, Tag, RefreshCw, AlertCircle, CheckCircle2, X } from 'lucide-solid';
 
 export const CategoriesPage: Component = () => {
@@ -137,171 +138,98 @@ export const CategoriesPage: Component = () => {
 
   return (
     <MainLayout>
-      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '28px' }}>
-        {/* Top Header */}
-        <div style={{ display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', 'flex-wrap': 'wrap', gap: '16px' }}>
+      <div class="page">
+        {/* Encabezado */}
+        <div class="page-header">
           <div>
-            <div style={{ display: 'flex', 'align-items': 'center', gap: '10px' }}>
-              <h1 style={{ 'font-size': '28px', 'font-weight': '800', color: 'var(--app-white)', margin: '0' }}>
-                Gestión de Categorías
-              </h1>
-            </div>
-            <p style={{ color: 'var(--text-secondary)', 'font-size': '14px', 'margin-top': '4px' }}>
-              Administra las categorías del menú.
-            </p>
+            <h1 class="page-header__title">Gestión de Categorías</h1>
+            <p class="categories-subtitle">Administra las categorías del menú.</p>
           </div>
 
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <Button variant="outline" size="sm" onClick={fetchCategories} icon={<RefreshCw size={14} />}>
+          <div class="page-header__actions">
+            <Button variant="outline" size="sm" class="btn--touch" onClick={fetchCategories} icon={<RefreshCw size={14} />}>
               Refrescar
             </Button>
-            <Button variant="primary" onClick={openCreateModal} icon={<Plus size={16} />}>
+            <Button variant="primary" class="btn--touch" onClick={openCreateModal} icon={<Plus size={16} />}>
               Nueva Categoría
             </Button>
           </div>
         </div>
 
-        {/* Notifications */}
+        {/* Notificaciones */}
         <Show when={successMsg()}>
-          <div
-            class="animate-fade-in"
-            style={{
-              padding: '14px 18px',
-              'background-color': 'var(--app-green-light)',
-              border: '1px solid var(--app-green)',
-              'border-radius': 'var(--radius-md)',
-              color: 'var(--app-green)',
-              display: 'flex',
-              'align-items': 'center',
-              gap: '10px',
-              'font-size': '14px',
-              'font-weight': '600',
-            }}
-          >
+          <div class="alert alert--success animate-fade-in" role="status">
             <CheckCircle2 size={18} />
             <span>{successMsg()}</span>
           </div>
         </Show>
 
         <Show when={error()}>
-          <div
-            style={{
-              padding: '14px 18px',
-              'background-color': 'var(--app-danger-light)',
-              border: '1px solid var(--app-danger)',
-              'border-radius': 'var(--radius-md)',
-              color: 'var(--app-danger)',
-              display: 'flex',
-              'align-items': 'center',
-              gap: '10px',
-              'font-size': '14px',
-            }}
-          >
+          <div class="alert alert--error" role="alert">
             <AlertCircle size={18} />
             <span>{error()}</span>
           </div>
         </Show>
 
-        {/* Categories Table */}
-        <div
-          style={{
-            'background-color': 'var(--app-dark-100)',
-            border: '1px solid var(--border-color)',
-            'border-radius': 'var(--radius-lg)',
-            overflow: 'hidden',
-          }}
-        >
+        {/* Tabla de categorías */}
+        <div class="categories-table-card">
           <Show when={isLoading()}>
-            <div style={{ display: 'flex', 'justify-content': 'center', 'align-items': 'center', padding: '60px 0', color: 'var(--text-muted)', gap: '12px' }}>
-              <RefreshCw size={24} class="animate-spin" style={{ animation: 'spin 1s linear infinite' }} />
+            <div class="categories-loading">
+              <RefreshCw size={24} class="categories-spin" />
               <span>Cargando categorías...</span>
             </div>
           </Show>
 
           <Show when={!isLoading() && categories().length === 0}>
-            <div style={{ padding: '60px 20px', 'text-align': 'center', color: 'var(--text-muted)' }}>
-              <Tag size={40} style={{ margin: '0 auto 12px auto' }} />
-              <p style={{ 'font-size': '16px', color: 'var(--app-white)', margin: '0' }}>
-                No hay categorías registradas
-              </p>
-              <p style={{ 'font-size': '14px', margin: '4px 0 0 0' }}>
-                Haz clic en "Nueva Categoría" para crear la primera.
-              </p>
+            <div class="empty-state">
+              <Tag size={40} />
+              <p class="categories-empty__title">No hay categorías registradas</p>
+              <p>Haz clic en "Nueva Categoría" para crear la primera.</p>
             </div>
           </Show>
 
           <Show when={!isLoading() && categories().length > 0}>
-            <div style={{ 'overflow-x': 'auto' }}>
-              <table style={{ width: '100%', 'border-collapse': 'collapse', 'text-align': 'left' }}>
+            <div class="categories-table-wrap">
+              <table class="data-table data-table--stack">
                 <thead>
-                  <tr style={{ 'border-bottom': '1px solid var(--border-color)', 'background-color': 'var(--app-dark-200)' }}>
-                    <th style={{ padding: '14px 20px', 'font-size': '13px', color: 'var(--text-muted)', 'font-weight': '600' }}>
-                      Categoría
-                    </th>
-                    <th style={{ padding: '14px 20px', 'font-size': '13px', color: 'var(--text-muted)', 'font-weight': '600' }}>
-                      Descripción
-                    </th>
-                    <th style={{ padding: '14px 20px', 'font-size': '13px', color: 'var(--text-muted)', 'font-weight': '600' }}>
-                      Estado
-                    </th>
-                    <th style={{ padding: '14px 20px', 'font-size': '13px', color: 'var(--text-muted)', 'font-weight': '600', 'text-align': 'right' }}>
-                      Acciones
-                    </th>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
                   <For each={categories()}>
                     {(cat) => (
-                      <tr style={{ 'border-bottom': '1px solid var(--border-color)', transition: 'var(--transition-fast)' }}>
-                        <td style={{ padding: '16px 20px' }}>
-                          <div style={{ display: 'flex', 'align-items': 'center', gap: '10px' }}>
-                            <div
-                              style={{
-                                width: '32px',
-                                height: '32px',
-                                'border-radius': 'var(--radius-sm)',
-                                'background-color': 'var(--app-green-light)',
-                                color: 'var(--app-green)',
-                                display: 'flex',
-                                'align-items': 'center',
-                                'justify-content': 'center',
-                              }}
-                            >
+                      <tr>
+                        <td data-label="Nombre" class="categories-cell--main">
+                          <div class="categories-name">
+                            <div class="categories-icon">
                               <Tag size={16} />
                             </div>
-                            <span style={{ 'font-weight': '700', color: 'var(--app-white)', 'font-size': '15px' }}>
-                              {cat.name}
-                            </span>
+                            <span class="categories-name__text">{cat.name}</span>
                           </div>
                         </td>
-                        <td style={{ padding: '16px 20px', color: 'var(--text-secondary)', 'font-size': '14px', 'max-width': '300px' }}>
-                          {cat.description || <span style={{ color: 'var(--text-muted)', 'font-style': 'italic' }}>Sin descripción</span>}
+                        <td data-label="Descripción" class="categories-desc">
+                          {cat.description || <span class="categories-desc--empty">Sin descripción</span>}
                         </td>
-                        <td style={{ padding: '16px 20px' }}>
-                          <span
-                            style={{
-                              padding: '4px 10px',
-                              'border-radius': 'var(--radius-pill)',
-                              'font-size': '11px',
-                              'font-weight': '700',
-                              'background-color': cat.isActive ? 'rgba(6, 193, 103, 0.15)' : 'rgba(255, 255, 255, 0.1)',
-                              color: cat.isActive ? '#06C167' : 'var(--text-muted)',
-                              border: cat.isActive ? '1px solid rgba(6, 193, 103, 0.3)' : '1px solid var(--border-color)',
-                            }}
-                          >
+                        <td data-label="Estado">
+                          <span class={`badge ${cat.isActive ? 'badge--success' : 'badge--neutral'}`}>
                             {cat.isActive ? 'ACTIVA' : 'INACTIVA'}
                           </span>
                         </td>
-                        <td style={{ padding: '16px 20px', 'text-align': 'right' }}>
-                          <div style={{ display: 'flex', 'justify-content': 'flex-end', gap: '8px' }}>
-                            <Button variant="ghost" size="sm" onClick={() => openEditModal(cat)} icon={<Edit size={14} />}>
+                        <td data-label="Acciones" class="categories-cell--actions">
+                          <div class="categories-actions">
+                            <Button variant="ghost" size="sm" class="btn--touch" onClick={() => openEditModal(cat)} icon={<Edit size={14} />}>
                               Editar
                             </Button>
                             <Button
                               variant="ghost"
                               size="sm"
+                              class="btn--touch categories-actions__danger"
                               onClick={() => setDeletingId(cat.id)}
-                              icon={<Trash2 size={14} color="var(--app-danger)" />}
+                              icon={<Trash2 size={14} />}
                             >
                               Eliminar
                             </Button>
@@ -316,125 +244,75 @@ export const CategoriesPage: Component = () => {
           </Show>
         </div>
 
-        {/* Modal Create / Edit */}
+        {/* Modal de crear / editar (pantalla completa en móvil) */}
         <Show when={isModalOpen()}>
-          <div
-            style={{
-              position: 'fixed',
-              inset: '0',
-              'background-color': 'rgba(0, 0, 0, 0.8)',
-              'backdrop-filter': 'blur(4px)',
-              'z-index': '1000',
-              display: 'flex',
-              'align-items': 'center',
-              'justify-content': 'center',
-              padding: '20px',
-            }}
-          >
-            <div
-              class="animate-fade-in"
-              style={{
-                'background-color': 'var(--app-dark-100)',
-                border: '1px solid var(--border-color)',
-                'border-radius': 'var(--radius-lg)',
-                width: '100%',
-                'max-width': '480px',
-                overflow: 'hidden',
-              }}
-            >
-              {/* Modal Header */}
-              <div
-                style={{
-                  padding: '20px',
-                  'border-bottom': '1px solid var(--border-color)',
-                  display: 'flex',
-                  'align-items': 'center',
-                  'justify-content': 'space-between',
-                }}
-              >
-                <h3 style={{ margin: '0', color: 'var(--app-white)', 'font-size': '18px', 'font-weight': '700' }}>
+          <div class="modal-backdrop">
+            <div class="modal animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
+              <div class="modal__header">
+                <h3 id="category-modal-title" class="categories-modal__title">
                   {editingCategory() ? 'Editar Categoría' : 'Nueva Categoría'}
                 </h3>
-                <button
-                  onClick={closeModal}
-                  style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
-                >
+                <button type="button" class="categories-icon-btn" onClick={closeModal} aria-label="Cerrar">
                   <X size={20} />
                 </button>
               </div>
 
-              {/* Modal Body / Form */}
-              <form onSubmit={handleSubmit} style={{ padding: '20px', display: 'flex', 'flex-direction': 'column', gap: '16px' }}>
-                <Show when={modalError()}>
-                  <div
-                    style={{
-                      padding: '12px',
-                      'background-color': 'var(--app-danger-light)',
-                      border: '1px solid var(--app-danger)',
-                      'border-radius': 'var(--radius-md)',
-                      color: 'var(--app-danger)',
-                      'font-size': '13px',
-                      display: 'flex',
-                      'align-items': 'center',
-                      gap: '8px',
-                    }}
-                  >
-                    <AlertCircle size={16} />
-                    <span>{modalError()}</span>
+              <form class="categories-form" onSubmit={handleSubmit}>
+                <div class="modal__body">
+                  <div class="form-grid">
+                    <Show when={modalError()}>
+                      <div class="alert alert--error field--full" role="alert">
+                        <AlertCircle size={16} />
+                        <span>{modalError()}</span>
+                      </div>
+                    </Show>
+
+                    <div class="field--full">
+                      <Input
+                        label="Nombre de la Categoría *"
+                        placeholder="ej. Hamburguesas, Bebidas, Postres"
+                        value={formData().name}
+                        onInput={(e) => setFormData({ ...formData(), name: e.currentTarget.value })}
+                        required
+                      />
+                    </div>
+
+                    <div class="field field--full">
+                      <label class="field__label" for="category-description">
+                        Descripción
+                      </label>
+                      <textarea
+                        id="category-description"
+                        class="field__control categories-textarea"
+                        rows={3}
+                        placeholder="Descripción opcional de la categoría..."
+                        value={formData().description}
+                        onInput={(e) => setFormData({ ...formData(), description: e.currentTarget.value })}
+                      />
+                    </div>
+
+                    <Show when={editingCategory()}>
+                      <div class="field--full">
+                        <label class="categories-check" for="isActiveCat">
+                          <input
+                            class="categories-check__input"
+                            type="checkbox"
+                            id="isActiveCat"
+                            checked={formData().isActive}
+                            onChange={(e) => setFormData({ ...formData(), isActive: e.currentTarget.checked })}
+                          />
+                          <span>Categoría Activa en el Menú</span>
+                        </label>
+                      </div>
+                    </Show>
                   </div>
-                </Show>
-
-                <Input
-                  label="Nombre de la Categoría *"
-                  placeholder="ej. Hamburguesas, Bebidas, Postres"
-                  value={formData().name}
-                  onInput={(e) => setFormData({ ...formData(), name: e.currentTarget.value })}
-                  required
-                />
-
-                <div style={{ display: 'flex', 'flex-direction': 'column', gap: '6px' }}>
-                  <label style={{ 'font-size': '13px', 'font-weight': '600', color: 'var(--text-secondary)' }}>
-                    Descripción
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Descripción opcional de la categoría..."
-                    value={formData().description}
-                    onInput={(e) => setFormData({ ...formData(), description: e.currentTarget.value })}
-                    style={{
-                      width: '100%',
-                      padding: '12px',
-                      'background-color': 'var(--app-dark-300)',
-                      border: '1px solid var(--border-color)',
-                      'border-radius': 'var(--radius-md)',
-                      color: 'var(--app-white)',
-                      'font-size': '14px',
-                      outline: 'none',
-                      resize: 'vertical',
-                    }}
-                  />
                 </div>
 
-                <Show when={editingCategory()}>
-                  <div style={{ display: 'flex', 'align-items': 'center', gap: '10px' }}>
-                    <input
-                      type="checkbox"
-                      id="isActiveCat"
-                      checked={formData().isActive}
-                      onChange={(e) => setFormData({ ...formData(), isActive: e.currentTarget.checked })}
-                      style={{ width: '18px', height: '18px', 'accent-color': 'var(--app-green)' }}
-                    />
-                    <label for="isActiveCat" style={{ color: 'var(--app-white)', 'font-size': '14px', cursor: 'pointer' }}>
-                      Categoría Activa en el Menú
-                    </label>
-                  </div>
-                </Show>
-
-                <div style={{ display: 'flex', 'justify-content': 'flex-end', gap: '12px', 'margin-top': '8px' }}>
-                  <Button type="button" variant="outline" onClick={closeModal}>
+                <div class="modal__footer">
+                  <Button type="button" variant="outline" class="btn--touch" onClick={closeModal}>
                     Cancelar
                   </Button>
-                  <Button type="submit" variant="primary" isLoading={isSubmitting()}>
+                  <Button type="submit" variant="primary" class="btn--touch" isLoading={isSubmitting()}>
                     {editingCategory() ? 'Guardar Cambios' : 'Crear Categoría'}
                   </Button>
                 </div>
@@ -443,47 +321,24 @@ export const CategoriesPage: Component = () => {
           </div>
         </Show>
 
-        {/* Delete Confirmation Modal */}
+        {/* Modal de confirmación de borrado */}
         <Show when={deletingId()}>
-          <div
-            style={{
-              position: 'fixed',
-              inset: '0',
-              'background-color': 'rgba(0, 0, 0, 0.8)',
-              'backdrop-filter': 'blur(4px)',
-              'z-index': '1000',
-              display: 'flex',
-              'align-items': 'center',
-              'justify-content': 'center',
-              padding: '20px',
-            }}
-          >
-            <div
-              class="animate-fade-in"
-              style={{
-                'background-color': 'var(--app-dark-100)',
-                border: '1px solid var(--border-color)',
-                'border-radius': 'var(--radius-lg)',
-                padding: '24px',
-                width: '100%',
-                'max-width': '420px',
-                display: 'flex',
-                'flex-direction': 'column',
-                gap: '16px',
-              }}
-            >
-              <div style={{ display: 'flex', 'align-items': 'center', gap: '12px', color: 'var(--app-danger)' }}>
-                <Trash2 size={24} />
-                <h3 style={{ margin: '0', color: 'var(--app-white)', 'font-size': '18px' }}>Confirmar Eliminación</h3>
+          <div class="modal-backdrop">
+            <div class="modal categories-confirm animate-fade-in" role="alertdialog" aria-modal="true" aria-labelledby="category-delete-title">
+              <div class="modal__body stack">
+                <div class="categories-confirm__head">
+                  <Trash2 size={24} />
+                  <h3 id="category-delete-title" class="categories-confirm__title">Confirmar Eliminación</h3>
+                </div>
+                <p class="categories-confirm__text">
+                  ¿Estás seguro de que deseas eliminar esta categoría? Se aplicará un Soft Delete (`deletedAt`).
+                </p>
               </div>
-              <p style={{ margin: '0', color: 'var(--text-secondary)', 'font-size': '14px' }}>
-                ¿Estás seguro de que deseas eliminar esta categoría? Se aplicará un Soft Delete (`deletedAt`).
-              </p>
-              <div style={{ display: 'flex', 'justify-content': 'flex-end', gap: '12px' }}>
-                <Button variant="outline" onClick={() => setDeletingId(null)}>
+              <div class="modal__footer">
+                <Button variant="outline" fullWidth class="btn--touch" onClick={() => setDeletingId(null)}>
                   Cancelar
                 </Button>
-                <Button variant="danger" onClick={() => handleDelete(deletingId()!)}>
+                <Button variant="danger" fullWidth class="btn--touch" onClick={() => handleDelete(deletingId()!)}>
                   Sí, Eliminar
                 </Button>
               </div>

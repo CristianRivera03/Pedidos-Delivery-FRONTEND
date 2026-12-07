@@ -3,7 +3,7 @@ import { UserRole, CreateUserDTO } from '@core/entities/user.entity';
 import { Input } from '@components/ui/Input';
 import { Button } from '@components/ui/Button';
 import { ROLE_LABELS } from '@config/access';
-import { X, UserPlus, Mail, Phone as PhoneIcon, Lock, User as UserIcon, Shield } from 'lucide-solid';
+import { X, UserPlus, Mail, Phone as PhoneIcon, Lock, User as UserIcon } from 'lucide-solid';
 
 // Orden de las opciones del selector de rol; las etiquetas salen de ROLE_LABELS (RESTAURANT → "Cocina")
 const ROLE_OPTIONS: UserRole[] = ['CUSTOMER', 'DELIVERY', 'RESTAURANT', 'ADMIN'];
@@ -62,156 +62,104 @@ export const CreateUserModal: Component<CreateUserModalProps> = (props) => {
 
   return (
     <Show when={props.isOpen}>
-      <div
-        style={{
-          position: 'fixed',
-          top: '0',
-          left: '0',
-          right: '0',
-          bottom: '0',
-          'background-color': 'rgba(0, 0, 0, 0.85)',
-          'backdrop-filter': 'blur(8px)',
-          'z-index': '200',
-          display: 'flex',
-          'align-items': 'center',
-          'justify-content': 'center',
-          padding: '20px',
-        }}
-        onClick={props.onClose}
-      >
+      <div class="modal-backdrop" onClick={props.onClose}>
         <div
-          style={{
-            'background-color': 'var(--app-dark-100)',
-            border: '1px solid var(--border-color)',
-            'border-radius': 'var(--radius-lg)',
-            width: '100%',
-            'max-width': '480px',
-            padding: '28px',
-            display: 'flex',
-            'flex-direction': 'column',
-            gap: '20px',
-            'box-shadow': 'var(--shadow-lg)',
-          }}
+          class="modal animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-user-title"
           onClick={(e) => e.stopPropagation()}
-          class="animate-fade-in"
         >
-          <div style={{ display: 'flex', 'align-items': 'center', 'justify-content': 'space-between' }}>
-            <div style={{ display: 'flex', 'align-items': 'center', gap: '10px' }}>
-              <div
-                style={{
-                  width: '36px',
-                  height: '36px',
-                  'border-radius': 'var(--radius-pill)',
-                  'background-color': 'var(--app-green-light)',
-                  color: 'var(--app-green)',
-                  display: 'flex',
-                  'align-items': 'center',
-                  'justify-content': 'center',
-                }}
-              >
+          <div class="modal__header">
+            <div class="users-modal__heading">
+              <div class="users-modal__icon">
                 <UserPlus size={18} />
               </div>
-              <h2 style={{ 'font-size': '18px', 'font-weight': '800', color: 'var(--app-white)', margin: '0' }}>
+              <h2 id="create-user-title" class="users-modal__title">
                 Nuevo Usuario
               </h2>
             </div>
-            <button
-              onClick={props.onClose}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--app-gray-500)',
-                cursor: 'pointer',
-              }}
-            >
+            <button type="button" class="users-icon-btn" onClick={props.onClose} aria-label="Cerrar">
               <X size={20} />
             </button>
           </div>
 
-          <Show when={error()}>
-            <div
-              style={{
-                padding: '10px 14px',
-                'background-color': 'var(--app-danger-light)',
-                border: '1px solid rgba(225, 25, 0, 0.3)',
-                'border-radius': 'var(--radius-md)',
-                color: '#ff4d4d',
-                'font-size': '13px',
-              }}
-            >
-              {error()}
-            </div>
-          </Show>
+          <form class="users-form" onSubmit={handleSubmit}>
+            <div class="modal__body">
+              <div class="form-grid">
+                <Show when={error()}>
+                  <div class="alert alert--error field--full" role="alert">
+                    {error()}
+                  </div>
+                </Show>
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', 'flex-direction': 'column', gap: '16px' }}>
-            <Input
-              label="Nombre Completo"
-              placeholder="Ej: Carlos Ramírez"
-              value={name()}
-              onInput={(e) => setName(e.currentTarget.value)}
-              icon={<UserIcon size={18} />}
-              required
-            />
+                <div class="field--full">
+                  <Input
+                    label="Nombre Completo"
+                    placeholder="Ej: Carlos Ramírez"
+                    value={name()}
+                    onInput={(e) => setName(e.currentTarget.value)}
+                    icon={<UserIcon size={18} />}
+                    required
+                  />
+                </div>
 
-            <Input
-              label="Correo Electrónico"
-              type="email"
-              placeholder="carlos@delivery.com"
-              value={email()}
-              onInput={(e) => setEmail(e.currentTarget.value)}
-              icon={<Mail size={18} />}
-              required
-            />
+                <div class="field--full">
+                  <Input
+                    label="Correo Electrónico"
+                    type="email"
+                    placeholder="carlos@delivery.com"
+                    value={email()}
+                    onInput={(e) => setEmail(e.currentTarget.value)}
+                    icon={<Mail size={18} />}
+                    required
+                  />
+                </div>
 
-            <Input
-              label="Teléfono"
-              type="tel"
-              placeholder="Ej: 70123456"
-              value={phone()}
-              onInput={(e) => setPhone(e.currentTarget.value)}
-              icon={<PhoneIcon size={18} />}
-              required
-            />
+                <Input
+                  label="Teléfono"
+                  type="tel"
+                  inputmode="tel"
+                  placeholder="Ej: 70123456"
+                  value={phone()}
+                  onInput={(e) => setPhone(e.currentTarget.value)}
+                  icon={<PhoneIcon size={18} />}
+                  required
+                />
 
-            <Input
-              label="Contraseña"
-              type="password"
-              placeholder="••••••••"
-              value={password()}
-              onInput={(e) => setPassword(e.currentTarget.value)}
-              icon={<Lock size={18} />}
-              required
-            />
+                <Input
+                  label="Contraseña"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password()}
+                  onInput={(e) => setPassword(e.currentTarget.value)}
+                  icon={<Lock size={18} />}
+                  required
+                />
 
-            <div style={{ display: 'flex', 'flex-direction': 'column', gap: '6px' }}>
-              <label style={{ 'font-size': '13px', 'font-weight': '600', color: 'var(--app-gray-300)' }}>
-                Rol de Usuario
-              </label>
-              <select
-                value={role()}
-                onChange={(e) => setRole(e.currentTarget.value as UserRole)}
-                style={{
-                  width: '100%',
-                  padding: '12px 14px',
-                  'background-color': 'var(--app-dark-300)',
-                  border: '1px solid var(--border-color)',
-                  'border-radius': 'var(--radius-md)',
-                  color: 'var(--text-primary)',
-                  'font-size': '14px',
-                  outline: 'none',
-                }}
-              >
-                <For each={ROLE_OPTIONS}>
-                  {(value) => <option value={value}>{ROLE_LABELS[value]}</option>}
-                </For>
-              </select>
+                <div class="field field--full">
+                  <label class="field__label" for="create-user-role">
+                    Rol de Usuario
+                  </label>
+                  <select
+                    id="create-user-role"
+                    class="field__control"
+                    value={role()}
+                    onChange={(e) => setRole(e.currentTarget.value as UserRole)}
+                  >
+                    <For each={ROLE_OPTIONS}>
+                      {(value) => <option value={value}>{ROLE_LABELS[value]}</option>}
+                    </For>
+                  </select>
+                </div>
+              </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '12px', 'margin-top': '8px' }}>
-              <Button variant="outline" fullWidth onClick={props.onClose} type="button">
+            <div class="modal__footer">
+              <Button variant="outline" class="btn--touch" onClick={props.onClose} type="button">
                 Cancelar
               </Button>
-              <Button variant="primary" fullWidth isLoading={isLoading()} type="submit">
+              <Button variant="primary" class="btn--touch" isLoading={isLoading()} type="submit">
                 Crear Usuario
               </Button>
             </div>
